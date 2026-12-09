@@ -358,11 +358,17 @@
       .sheet-back{position:fixed;inset:0;background:rgba(4,3,2,.72);backdrop-filter:blur(3px);z-index:170;opacity:0;visibility:hidden;transition:.3s}
       .sheet-back.open{opacity:1;visibility:visible}
       .sheet{
+        display:none;
         position:fixed;left:0;right:0;bottom:0;z-index:175;background:var(--bg2);border-top:1px solid var(--line2);
-        border-radius:20px 20px 0 0;max-height:88vh;overflow-y:auto;transform:translateY(105%);transition:transform .38s cubic-bezier(.32,.9,.35,1);
+        border-radius:20px 20px 0 0;max-height:88vh;overflow-y:auto;
       }
-      .sheet.open{transform:none}
-      @media(min-width:760px){.sheet{left:50%;right:auto;bottom:50%;transform:translate(-50%,55%);width:520px;border:1px solid var(--line2);border-radius:20px}.sheet.open{transform:translate(-50%,50%)}}
+      .sheet.open{display:block;animation:sheetIn .38s cubic-bezier(.32,.9,.35,1) both}
+      .sheet.closing{display:block;pointer-events:none;animation:sheetOut .32s ease both}
+      @keyframes sheetIn{from{transform:translateY(105%);opacity:.4}to{transform:none;opacity:1}}
+      @keyframes sheetOut{from{transform:none;opacity:1}to{transform:translateY(105%);opacity:.4}}
+      @keyframes sheetInD{from{transform:translate(-50%,calc(50% + 28px));opacity:0}to{transform:translate(-50%,50%);opacity:1}}
+      @keyframes sheetOutD{from{transform:translate(-50%,50%);opacity:1}to{transform:translate(-50%,calc(50% + 28px));opacity:0}}
+      @media(min-width:760px){.sheet{left:50%;right:auto;bottom:50%;transform:translate(-50%,50%);width:520px;border:1px solid var(--line2);border-radius:20px}.sheet.open{animation-name:sheetInD}.sheet.closing{animation-name:sheetOutD}}
       .sheet img.hero-img{width:100%;height:230px;object-fit:cover}
       .sheet-body{padding:18px 20px 24px}
       .sheet-body h3{margin:0 0 6px;font-size:1.55rem}
@@ -1111,18 +1117,25 @@
       /* ================= detail sheet ================= */
       var sheetItem = null, sheetSize = 1, sheetQty = 1;
       function openSheet(id){
-        sheetItem = byId(id); sheetSize = cardSize[id]; sheetQty = 1;
+        sheetItem = byId(id); if(!sheetItem) return;
+        sheetSize = cardSize[id]; sheetQty = 1;
         document.getElementById("shImg").src = sheetItem.img;
         document.getElementById("shImg").alt = sheetItem.name;
         document.getElementById("shName").textContent = sheetItem.name;
         document.getElementById("shDesc").textContent = sheetItem.desc;
         renderSheetSizes(); renderSheetPrice();
         document.getElementById("sheetBack").classList.add("open");
-        document.getElementById("sheet").classList.add("open");
+        var sheet = document.getElementById("sheet");
+        sheet.classList.remove("closing");
+        sheet.classList.add("open");
       }
       function closeSheet(){
         document.getElementById("sheetBack").classList.remove("open");
-        document.getElementById("sheet").classList.remove("open");
+        var sheet = document.getElementById("sheet");
+        if(!sheet.classList.contains("open")) return;
+        sheet.classList.remove("open");
+        sheet.classList.add("closing");
+        setTimeout(function(){ sheet.classList.remove("closing"); }, 340);
       }
       function renderSheetSizes(){
         var box = document.getElementById("shSizes");
