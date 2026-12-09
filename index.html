@@ -1,0 +1,1599 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Ember n' Grill — Cafe &amp; Fast Food</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;0,900;1,600;1,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#0c0a08; --bg2:#100d0a; --card:#171310; --card2:#1e1712;
+        --line:rgba(255,150,60,.16); --line2:rgba(255,150,60,.32);
+        --ink:#f7f0e6; --muted:#cdbba6; --dim:#a08b74;
+        --flame:#ff7d1e; --flame2:#ffb03a; --ember:#ff4d00;
+        --grad:linear-gradient(135deg,#f97b12 0%,#e8490a 100%);
+        --grad-soft:linear-gradient(135deg,rgba(249,123,18,.16),rgba(232,73,10,.10));
+        --serif:"Playfair Display",Georgia,serif;
+        --sans:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+        --head-h:64px;
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+        background-image:
+          radial-gradient(900px 480px at 50% -120px, rgba(255,110,20,.10), transparent 65%),
+          radial-gradient(700px 420px at 88% 30%, rgba(255,90,0,.05), transparent 60%),
+          radial-gradient(700px 420px at 8% 62%, rgba(255,120,30,.045), transparent 60%);
+        background-attachment:fixed;
+        -webkit-font-smoothing:antialiased; overflow-x:hidden;
+      }
+      button,[role="button"],select,summary,input,textarea{font-family:inherit}
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+      img{display:block;max-width:100%}
+      a{color:inherit}
+      ::selection{background:#e8490a;color:#fff}
+
+      /* ---------- ambient ember layer ---------- */
+      #embers{position:fixed;inset:0;z-index:290;pointer-events:none}
+      #app{position:relative;z-index:2}
+
+      /* ---------- icons ---------- */
+      .ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+      .ic.sm{width:15px;height:15px}
+      .ic.lg{width:26px;height:26px}
+      .ic.fill{fill:currentColor;stroke:none}
+
+      /* ---------- entrance gate ---------- */
+      #gate{
+        position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+        background:radial-gradient(640px 420px at 50% 42%, #221407 0%, #120d08 55%, #0a0806 100%);
+        transition:opacity .7s ease, visibility .7s;
+      }
+      #gate.open{opacity:0;visibility:hidden;pointer-events:none}
+      .gate-medal{
+        position:relative;width:132px;height:132px;border-radius:50%;cursor:pointer;
+        background:radial-gradient(circle at 50% 34%, #2b1a0c, #150e07 72%);
+        border:2px solid var(--flame);color:var(--flame);
+        display:flex;align-items:center;justify-content:center;
+        box-shadow:0 0 0 6px rgba(255,125,30,.08),0 0 44px rgba(255,110,20,.45),inset 0 0 26px rgba(255,110,20,.22);
+        animation:medalGlow 2.6s ease-in-out infinite;
+      }
+      .gate-medal .ic{width:58px;height:58px;stroke-width:1.5}
+      .gate-medal::after{content:"";position:absolute;inset:-16px;border-radius:50%;border:1px solid rgba(255,140,50,.35);animation:ringPulse 2.6s ease-out infinite}
+      @keyframes medalGlow{0%,100%{box-shadow:0 0 0 6px rgba(255,125,30,.08),0 0 38px rgba(255,110,20,.38),inset 0 0 22px rgba(255,110,20,.18)}50%{box-shadow:0 0 0 9px rgba(255,125,30,.13),0 0 62px rgba(255,110,20,.6),inset 0 0 30px rgba(255,110,20,.28)}}
+      @keyframes ringPulse{0%{transform:scale(.86);opacity:.9}70%{transform:scale(1.12);opacity:0}100%{opacity:0}}
+      .gate-name{font-family:var(--serif);font-weight:900;font-size:clamp(2rem,8vw,3rem);letter-spacing:.04em;text-align:center;line-height:1}
+      .gate-name em{font-style:italic;color:var(--flame)}
+      .gate-sub{letter-spacing:.42em;font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;text-align:center;padding-left:.42em}
+      .gate-tap{font-size:.72rem;letter-spacing:.28em;color:var(--dim);text-transform:uppercase;font-weight:700}
+
+      /* ---------- top bar ---------- */
+      .topwrap{position:sticky;top:0;z-index:60;background:rgba(12,10,8,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+      header.top{
+        height:var(--head-h);max-width:1240px;margin:0 auto;padding:0 16px;
+        display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);
+      }
+      .brand{display:flex;align-items:center;gap:11px;text-decoration:none;min-height:44px}
+      .brand-mark{
+        width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:var(--flame);
+        border:1.6px solid var(--flame);background:radial-gradient(circle at 50% 32%, #2b1a0c, #150e07 75%);
+        box-shadow:0 0 16px rgba(255,110,20,.35);
+      }
+      .brand-name{font-family:var(--serif);font-weight:900;font-size:1.16rem;letter-spacing:.03em;line-height:1;white-space:nowrap}
+      .brand-name em{font-style:italic;color:var(--flame)}
+      .brand-sub{display:block;font-family:var(--sans);font-weight:700;font-size:.52rem;letter-spacing:.34em;color:var(--dim);margin-top:3px}
+      nav.main{margin-left:auto;display:none;gap:6px}
+      nav.main a{
+        text-decoration:none;font-size:.76rem;font-weight:800;letter-spacing:.22em;padding:10px 12px;color:var(--muted);
+        border-bottom:2px solid transparent;min-height:40px;display:inline-flex;align-items:center;
+      }
+      nav.main a:hover{color:var(--ink)}
+      nav.main a.on{color:var(--ink);border-bottom-color:var(--flame)}
+      .top-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+      nav.main + .top-actions{margin-left:0}
+      .cart-btn{
+        position:relative;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:var(--card);
+        color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;
+      }
+      .cart-btn:hover{border-color:var(--flame);color:var(--flame)}
+      .cart-count{
+        position:absolute;top:-5px;right:-5px;min-width:21px;height:21px;padding:0 5px;border-radius:11px;
+        background:var(--grad);color:#fff;font-size:.68rem;font-weight:800;display:flex;align-items:center;justify-content:center;
+        box-shadow:0 2px 10px rgba(232,73,10,.55);
+      }
+      .cart-count.bump{animation:bump .45s ease}
+      @keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.45)}100%{transform:scale(1)}}
+      .btn{
+        display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none;
+        font-weight:800;letter-spacing:.16em;font-size:.78rem;text-transform:uppercase;
+        border-radius:9px;padding:0 20px;min-height:44px;border:1px solid transparent;transition:transform .15s ease, box-shadow .15s ease, background .15s;
+      }
+      .btn:active{transform:scale(.97)}
+      .btn-solid{background:var(--grad);color:#fff;box-shadow:0 6px 22px rgba(232,73,10,.35)}
+      .btn-solid:hover{box-shadow:0 8px 28px rgba(232,73,10,.5)}
+      .btn-ghost{background:transparent;color:var(--flame);border-color:var(--line2)}
+      .btn-ghost:hover{border-color:var(--flame);background:rgba(255,125,30,.07)}
+      .btn-sm{min-height:40px;padding:0 15px;font-size:.7rem}
+      .order-top{display:none}
+
+      /* ---------- shortcut strip ---------- */
+      .strip{
+        max-width:1240px;margin:0 auto;padding:9px 12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;
+        border-bottom:1px solid var(--line);-webkit-overflow-scrolling:touch;
+      }
+      .strip::-webkit-scrollbar{display:none}
+      .strip a{
+        flex:none;display:inline-flex;align-items:center;gap:7px;text-decoration:none;min-height:38px;padding:0 15px;
+        border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:.74rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;background:rgba(23,19,16,.6);
+      }
+      .strip a .ic{width:15px;height:15px;color:var(--flame)}
+      .strip a.on{background:var(--grad);color:#fff;border-color:transparent}
+      .strip a.on .ic{color:#fff}
+
+      /* ---------- pages ---------- */
+      .page{display:none}
+      .page.active{display:block;animation:pageIn .38s ease both}
+      @keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+      .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+      .page-head{max-width:1240px;margin:0 auto;padding:26px 16px 4px}
+      .back-btn{
+        display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);color:var(--muted);
+        border-radius:999px;padding:0 15px;min-height:38px;font-size:.74rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;
+      }
+      .back-btn:hover{color:var(--flame);border-color:var(--flame)}
+      .kicker{letter-spacing:.4em;font-size:.66rem;font-weight:800;color:var(--flame);text-transform:uppercase;text-align:center}
+      h1,h2,h3{font-family:var(--serif)}
+      .h-display{font-weight:900;line-height:1.04;margin:0}
+      .h-display em{font-style:italic;color:var(--flame)}
+      .sec-title{font-size:clamp(2rem,6vw,3.1rem);text-align:center;margin:10px 0 6px}
+      .sec-sub{text-align:center;color:var(--muted);max-width:560px;margin:0 auto;line-height:1.65;font-size:.95rem}
+
+      /* ---------- hero ---------- */
+      .hero{position:relative;text-align:center;padding:64px 16px 74px;overflow:hidden}
+      .hero-medal{
+        width:118px;height:118px;margin:0 auto 26px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--flame);
+        border:2px solid var(--flame);background:radial-gradient(circle at 50% 32%, #2b1a0c, #150e07 74%);
+        box-shadow:0 0 52px rgba(255,110,20,.4),inset 0 0 24px rgba(255,110,20,.2);
+      }
+      .hero-medal .ic{width:52px;height:52px;stroke-width:1.5}
+      .hero-kicker{display:flex;align-items:center;justify-content:center;gap:14px;color:var(--flame);letter-spacing:.42em;font-size:.68rem;font-weight:800;text-transform:uppercase}
+      .hero-kicker::before,.hero-kicker::after{content:"";width:44px;height:1px;background:linear-gradient(90deg,transparent,var(--flame))}
+      .hero-kicker::after{background:linear-gradient(90deg,var(--flame),transparent)}
+      .hero h1{font-size:clamp(3.1rem,11.5vw,6.8rem);letter-spacing:.01em;margin:14px 0 4px}
+      .hero h1 .row2{display:block}
+      .hero p{color:var(--muted);font-size:clamp(.98rem,2.6vw,1.12rem);line-height:1.7;max-width:520px;margin:16px auto 30px}
+      .hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+      .hero-glowline{position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,rgba(255,125,30,.75),transparent)}
+      .hero-stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:38px}
+      .stat{border:1px solid var(--line);background:rgba(23,19,16,.66);border-radius:12px;padding:10px 18px;min-width:104px}
+      .stat b{display:block;font-family:var(--serif);font-size:1.25rem;color:var(--flame2)}
+      .stat span{font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);font-weight:700}
+
+      /* ---------- category tiles ---------- */
+      .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:34px 0 6px}
+      .tile{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);cursor:pointer;min-height:128px;text-align:left;padding:0;background:#000}
+      .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.82;transition:transform .5s ease}
+      .tile:hover img{transform:scale(1.06)}
+      .tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(5,3,2,.88))}
+      .tile span{position:absolute;left:14px;bottom:12px;z-index:2;font-family:var(--serif);font-weight:800;font-size:1.12rem;display:flex;align-items:center;gap:8px}
+      .tile span .ic{color:var(--flame)}
+      .tile small{position:absolute;left:14px;bottom:38px;z-index:2;color:var(--muted);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+
+      /* ---------- menu ---------- */
+      .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:20px 0 4px}
+      .chip{
+        display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 16px;border-radius:999px;cursor:pointer;
+        border:1px solid var(--line);background:rgba(23,19,16,.65);color:var(--muted);
+        font-size:.72rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
+      }
+      .chip .ic{width:15px;height:15px}
+      .chip:hover{color:var(--ink);border-color:var(--line2)}
+      .chip.on{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 5px 18px rgba(232,73,10,.35)}
+      .searchbar{
+        max-width:560px;margin:18px auto 6px;display:flex;align-items:center;gap:10px;background:var(--card);
+        border:1px solid var(--line);border-radius:999px;padding:0 18px;min-height:50px;
+      }
+      .searchbar:focus-within{border-color:var(--flame)}
+      .searchbar .ic{color:var(--flame)}
+      .searchbar input{flex:1;background:none;border:0;outline:0;color:var(--ink);font-size:.95rem;min-height:44px}
+      .searchbar input::placeholder{color:var(--dim);font-style:italic}
+      .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:13px;padding:22px 0 8px}
+      @media(min-width:760px){.grid{grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:18px}}
+      .card{background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s, transform .2s}
+      .card:hover{border-color:var(--line2)}
+      .card-img{position:relative;aspect-ratio:4/3.1;overflow:hidden;cursor:pointer;background:#0a0806}
+      .card-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+      .card:hover .card-img img{transform:scale(1.05)}
+      .badge{
+        position:absolute;top:9px;right:9px;display:inline-flex;align-items:center;gap:4px;background:rgba(12,8,5,.82);backdrop-filter:blur(4px);
+        border:1px solid var(--line2);color:var(--flame2);font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+        padding:4px 8px;border-radius:999px;
+      }
+      .badge .ic{width:11px;height:11px}
+      .badge.spicy{color:#ff6a4d;border-color:rgba(255,90,60,.4)}
+      .tap-hint{position:absolute;left:9px;bottom:9px;background:rgba(10,7,4,.78);color:#e9dcc9;font-size:.58rem;font-weight:800;letter-spacing:.14em;padding:4px 8px;border-radius:5px;text-transform:uppercase}
+      .card-body{padding:13px 14px 14px;display:flex;flex-direction:column;gap:7px;flex:1}
+      .card-body h3{margin:0;font-size:1.13rem;font-weight:800;line-height:1.15}
+      .card-body p{margin:0;color:var(--dim);font-size:.8rem;line-height:1.5;flex:1}
+      .sizes{display:flex;gap:5px;flex-wrap:wrap}
+      .size{
+        min-height:28px;padding:0 9px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--dim);
+        font-size:.6rem;font-weight:800;letter-spacing:.08em;cursor:pointer;text-transform:uppercase;
+      }
+      .size.on{color:var(--flame);border-color:var(--flame);background:rgba(255,125,30,.08)}
+      .price{font-size:1.18rem;font-weight:800;color:var(--flame)}
+      .price small{font-size:.68rem;color:var(--dim);font-weight:600;letter-spacing:.04em}
+      .add-btn{
+        margin-top:2px;width:100%;min-height:44px;border:0;border-radius:9px;background:var(--grad);color:#fff;cursor:pointer;
+        font-weight:800;letter-spacing:.15em;font-size:.74rem;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;
+        box-shadow:0 5px 16px rgba(232,73,10,.28);
+      }
+      .add-btn:active{transform:scale(.97)}
+      .add-btn .ic{width:16px;height:16px}
+      .empty-note{text-align:center;color:var(--dim);padding:38px 10px;font-size:.92rem}
+
+      /* ---------- story / bands ---------- */
+      .band{display:grid;gap:22px;padding:44px 0;align-items:center}
+      @media(min-width:860px){.band{grid-template-columns:1fr 1fr;gap:44px}}
+      .band-img{border-radius:16px;overflow:hidden;border:1px solid var(--line);position:relative}
+      .band-img img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/3}
+      .band h2{font-size:clamp(1.9rem,5vw,2.7rem);margin:8px 0 12px;text-align:left}
+      .band .kicker{text-align:left}
+      .band p{color:var(--muted);line-height:1.75;margin:0 0 14px;font-size:.96rem}
+      .band p b,.story-txt b{color:var(--flame2);font-weight:700}
+      .quote{
+        border-left:3px solid var(--flame);background:var(--grad-soft);padding:16px 18px;border-radius:0 12px 12px 0;
+        font-family:var(--serif);font-style:italic;font-size:1.08rem;line-height:1.55;margin:20px 0;
+      }
+      .round-photo{position:relative;width:min(320px,78vw);margin:0 auto}
+      .round-photo img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid var(--flame);box-shadow:0 0 44px rgba(255,110,20,.35)}
+      .round-badge{
+        position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);background:var(--grad);color:#fff;border-radius:999px;
+        padding:8px 20px;text-align:center;box-shadow:0 8px 22px rgba(232,73,10,.45);white-space:nowrap;
+      }
+      .round-badge b{display:block;font-size:.82rem;letter-spacing:.06em}
+      .round-badge span{font-size:.58rem;letter-spacing:.3em;text-transform:uppercase;opacity:.9}
+      .warm-card{background:linear-gradient(160deg,#221407,#170f08);border:1px solid var(--line2);border-radius:16px;padding:24px;margin:34px 0}
+      .warm-card h3{margin:0 0 10px;font-size:1.45rem}
+      .warm-card h3 em{color:var(--flame);font-style:italic}
+      .warm-card p{color:var(--muted);line-height:1.75;margin:0 0 10px;font-size:.94rem}
+      .values{display:grid;gap:12px;padding:6px 0 10px}
+      @media(min-width:760px){.values{grid-template-columns:repeat(3,1fr)}}
+      .value{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:18px}
+      .value .ic{color:var(--flame);width:24px;height:24px}
+      .value h4{margin:10px 0 5px;font-family:var(--serif);font-size:1.05rem}
+      .value p{margin:0;color:var(--dim);font-size:.84rem;line-height:1.55}
+
+      /* ---------- visit / contact ---------- */
+      .info-list{display:flex;flex-direction:column}
+      .info-row{display:flex;gap:14px;padding:15px 2px;border-bottom:1px solid var(--line);align-items:flex-start}
+      .info-row .ic{color:var(--flame);margin-top:2px}
+      .info-row small{display:block;letter-spacing:.3em;font-size:.62rem;font-weight:800;color:var(--flame);text-transform:uppercase;margin-bottom:4px}
+      .info-row span{color:var(--muted);line-height:1.55;font-size:.94rem}
+      .info-row a{color:var(--muted);text-decoration:none}
+      .info-row a:hover{color:var(--flame2)}
+      .loc-card{background:linear-gradient(160deg,#221407,#170f08);border:1px solid var(--line2);border-radius:14px;padding:18px;display:flex;gap:13px;align-items:flex-start;margin:16px 0}
+      .loc-card .ic{color:var(--flame)}
+      .loc-card small{display:block;letter-spacing:.3em;font-size:.62rem;font-weight:800;color:var(--flame);text-transform:uppercase;margin-bottom:5px}
+      .loc-card p{margin:0;line-height:1.6;font-size:.95rem}
+      form.contact{display:flex;flex-direction:column;gap:11px}
+      .frow{display:grid;gap:11px}
+      @media(min-width:640px){.frow{grid-template-columns:1fr 1fr}}
+      .field input,.field textarea,.field select{
+        width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--ink);
+        padding:12px 14px;font-size:.94rem;outline:none;min-height:48px;
+      }
+      .field textarea{min-height:110px;resize:vertical}
+      .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--flame)}
+      .field input::placeholder,.field textarea::placeholder{color:var(--dim)}
+      .social-row{display:flex;gap:10px;flex-wrap:wrap}
+      .btn-insta{border:1px solid rgba(255,90,140,.45);color:#ff7d9c;background:rgba(255,90,140,.06)}
+      .btn-tik{border:1px solid rgba(90,220,220,.35);color:#7fe3e0;background:rgba(90,220,220,.05)}
+
+      /* ---------- cart / checkout ---------- */
+      .cart-line{display:flex;gap:13px;padding:15px 0;border-bottom:1px solid var(--line);align-items:center}
+      .cart-line img{width:74px;height:74px;border-radius:11px;object-fit:cover;border:1px solid var(--line);flex:none}
+      .cart-line .grow{flex:1;min-width:0}
+      .cart-line h4{margin:0 0 3px;font-family:var(--serif);font-size:1.02rem}
+      .cart-line .meta{color:var(--dim);font-size:.76rem}
+      .cart-line .unit{color:var(--muted);font-size:.82rem;margin-top:3px}
+      .stepper{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:2px}
+      .stepper button{width:34px;height:34px;min-height:34px;border-radius:50%;border:0;background:transparent;color:var(--flame);cursor:pointer;display:flex;align-items:center;justify-content:center}
+      .stepper button:hover{background:rgba(255,125,30,.1)}
+      .stepper b{min-width:24px;text-align:center;font-size:.9rem}
+      .line-total{font-weight:800;color:var(--flame);white-space:nowrap}
+      .rm-btn{background:none;border:0;color:var(--dim);cursor:pointer;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+      .rm-btn:hover{color:#ff6a4d;background:rgba(255,90,60,.08)}
+      .totals{padding:18px 0 4px;max-width:440px;margin-left:auto}
+      .totals .row{display:flex;justify-content:space-between;padding:6px 0;color:var(--muted);font-size:.94rem}
+      .totals .row.grand{border-top:1px solid var(--line2);margin-top:8px;padding-top:13px;color:var(--ink);font-weight:800;font-size:1.12rem}
+      .totals .row.grand b{color:var(--flame)}
+      .free-note{color:#8fd98a;font-size:.8rem;font-weight:700}
+      .pay-methods{display:flex;flex-direction:column;gap:10px;margin:6px 0 4px}
+      .pay-opt{
+        display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:13px;padding:14px 15px;cursor:pointer;background:var(--card);
+      }
+      .pay-opt:has(input:checked){border-color:var(--flame);background:var(--grad-soft)}
+      .pay-opt input{accent-color:#e8490a;width:19px;height:19px;margin-top:2px;flex:none}
+      .pay-opt b{display:block;font-size:.95rem}
+      .pay-opt span{color:var(--dim);font-size:.82rem;line-height:1.5;display:block;margin-top:2px}
+      .pay-fields{margin:4px 0 10px 0;padding:14px;border:1px dashed var(--line2);border-radius:13px;background:rgba(255,125,30,.04)}
+      .pay-fields p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.6;display:flex;gap:9px;align-items:flex-start}
+      .pay-fields p .ic{color:var(--flame);margin-top:2px}
+      .err{color:#ff7a5c;font-size:.78rem;font-weight:700;margin-top:5px;display:none}
+      .field.invalid input,.field.invalid select{border-color:#ff5a3c}
+      .field.invalid .err{display:block}
+      .form-grid{display:grid;gap:12px}
+      @media(min-width:700px){.form-grid{grid-template-columns:1fr 1fr}.form-grid .wide{grid-column:1/-1}}
+      .flabel{display:block;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);font-weight:800;margin-bottom:6px}
+      .done-hero{text-align:center;padding:52px 16px 30px}
+      .done-ring{
+        width:96px;height:96px;margin:0 auto 20px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#8fd98a;
+        border:2px solid rgba(120,210,110,.55);background:rgba(90,180,80,.08);box-shadow:0 0 34px rgba(110,200,95,.25);
+      }
+      .done-ring .ic{width:44px;height:44px}
+      .summary-card{max-width:520px;margin:18px auto;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:20px}
+      .summary-card .row{display:flex;justify-content:space-between;gap:14px;padding:6px 0;color:var(--muted);font-size:.92rem}
+      .summary-card .row b{color:var(--ink)}
+      .summary-card .row.grand{border-top:1px solid var(--line2);margin-top:8px;padding-top:12px;font-weight:800}
+      .summary-card .row.grand b{color:var(--flame)}
+
+      /* ---------- footer ---------- */
+      footer{border-top:1px solid var(--line);margin-top:56px;background:rgba(10,8,6,.7);position:relative;z-index:2}
+      .foot{max-width:1240px;margin:0 auto;padding:28px 16px 34px;display:flex;flex-direction:column;gap:18px}
+      .foot-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+      .foot-links{display:flex;gap:16px;flex-wrap:wrap}
+      .foot-links a{color:var(--dim);text-decoration:none;font-size:.72rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;min-height:36px}
+      .foot-links a:hover{color:var(--flame)}
+      .foot-base{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--dim);font-size:.78rem;border-top:1px solid var(--line);padding-top:16px}
+      .foot-base .fl{display:inline-flex;align-items:center;gap:6px}
+      .foot-base .ic{width:13px;height:13px;color:var(--flame)}
+
+      /* ---------- detail sheet ---------- */
+      .sheet-back{position:fixed;inset:0;background:rgba(4,3,2,.72);backdrop-filter:blur(3px);z-index:170;opacity:0;visibility:hidden;transition:.3s}
+      .sheet-back.open{opacity:1;visibility:visible}
+      .sheet{
+        position:fixed;left:0;right:0;bottom:0;z-index:175;background:var(--bg2);border-top:1px solid var(--line2);
+        border-radius:20px 20px 0 0;max-height:88vh;overflow-y:auto;transform:translateY(105%);transition:transform .38s cubic-bezier(.32,.9,.35,1);
+      }
+      .sheet.open{transform:none}
+      @media(min-width:760px){.sheet{left:50%;right:auto;bottom:50%;transform:translate(-50%,55%);width:520px;border:1px solid var(--line2);border-radius:20px}.sheet.open{transform:translate(-50%,50%)}}
+      .sheet img.hero-img{width:100%;height:230px;object-fit:cover}
+      .sheet-body{padding:18px 20px 24px}
+      .sheet-body h3{margin:0 0 6px;font-size:1.55rem}
+      .sheet-body p{color:var(--muted);line-height:1.65;margin:0 0 14px;font-size:.93rem}
+      .sheet-close{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:rgba(10,7,4,.8);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+      .sheet-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap}
+
+      /* ---------- chatbot ---------- */
+      .chat-fab{
+        position:fixed;right:16px;bottom:18px;z-index:150;width:64px;height:64px;border-radius:50%;cursor:pointer;
+        background:transparent;border:0;padding:0;
+        display:flex;align-items:center;justify-content:center;
+      }
+      .fab-core{
+        width:56px;height:56px;border-radius:50%;position:relative;
+        background:radial-gradient(circle at 50% 30%, #33200f, #170f08 75%);color:var(--flame);
+        border:2px solid var(--flame2);
+        box-shadow:0 0 0 4px rgba(255,125,30,.14),0 0 30px rgba(255,125,30,.55),0 10px 26px rgba(0,0,0,.55);
+        display:flex;align-items:center;justify-content:center;animation:bob 3.2s ease-in-out infinite;
+      }
+      .chat-fab .ic{width:27px;height:27px}
+      .chat-fab .dot{position:absolute;top:1px;right:1px;width:13px;height:13px;border-radius:50%;background:#7ed957;border:2px solid #0c0a08}
+      @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+      .chat-panel{
+        position:fixed;right:14px;bottom:92px;z-index:155;width:min(372px,calc(100vw - 24px));height:min(540px,calc(100dvh - 120px));
+        background:var(--bg2);border:1px solid var(--line2);border-radius:18px;display:none;flex-direction:column;overflow:hidden;
+        box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 34px rgba(255,110,20,.16);
+      }
+      .chat-panel.open{display:flex;animation:pageIn .25s ease both}
+      .chat-head{display:flex;align-items:center;gap:11px;padding:13px 15px;border-bottom:1px solid var(--line);background:linear-gradient(120deg,#221407,#150e07)}
+      .chat-ava{width:40px;height:40px;border-radius:50%;border:1.6px solid var(--flame);display:flex;align-items:center;justify-content:center;color:var(--flame);background:#150e07;flex:none}
+      .chat-head b{display:block;font-size:.94rem}
+      .chat-head span{font-size:.72rem;color:#8fd98a;display:flex;align-items:center;gap:5px}
+      .chat-head span::before{content:"";width:7px;height:7px;border-radius:50%;background:#7ed957}
+      .chat-x{margin-left:auto;background:none;border:0;color:var(--muted);cursor:pointer;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+      .chat-x:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+      .chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px}
+      .msg{max-width:84%;padding:10px 13px;border-radius:14px;font-size:.88rem;line-height:1.55}
+      .msg.bot{background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:4px;align-self:flex-start}
+      .msg.me{background:var(--grad);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+      .msg.typing{display:inline-flex;gap:5px;padding:13px 15px}
+      .msg.typing i{width:6px;height:6px;border-radius:50%;background:var(--flame);animation:tp 1s infinite}
+      .msg.typing i:nth-child(2){animation-delay:.15s}.msg.typing i:nth-child(3){animation-delay:.3s}
+      @keyframes tp{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+      .chat-chips{display:flex;gap:7px;padding:0 14px 10px;flex-wrap:wrap}
+      .chat-chips button{
+        min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--flame2);
+        font-size:.74rem;font-weight:700;cursor:pointer;
+      }
+      .chat-chips button:hover{background:rgba(255,125,30,.1)}
+      .chat-input{display:flex;gap:8px;padding:11px;border-top:1px solid var(--line)}
+      .chat-input input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:999px;color:var(--ink);padding:0 15px;min-height:44px;outline:none;font-size:.9rem}
+      .chat-input input:focus{border-color:var(--flame)}
+      .chat-send{width:44px;height:44px;border-radius:50%;border:0;background:var(--grad);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
+
+      /* ---------- sound toggle / scroll progress / reveal & swipe motion ---------- */
+      .sound-btn[aria-pressed="false"]{color:var(--dim)}
+      #scrollProgress{
+        position:fixed;top:0;left:0;height:3px;width:0;z-index:400;pointer-events:none;
+        background:linear-gradient(90deg,var(--ember),var(--flame),var(--flame2));
+        box-shadow:0 0 10px rgba(255,120,20,.75);border-radius:0 3px 3px 0;
+      }
+      .topwrap{transition:box-shadow .3s ease}
+      .topwrap.scrolled{box-shadow:0 10px 30px rgba(0,0,0,.5),0 1px 0 rgba(255,140,50,.12)}
+      .reveal{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s cubic-bezier(.22,.8,.3,1)}
+      .reveal.rv-left{transform:translateX(-34px)}
+      .reveal.rv-right{transform:translateX(34px)}
+      .reveal.rv-zoom{transform:scale(.93) translateY(10px)}
+      .reveal.in{opacity:1;transform:none}
+      .page.active.slide-l{animation:slideL .4s cubic-bezier(.22,.8,.3,1) both}
+      .page.active.slide-r{animation:slideR .4s cubic-bezier(.22,.8,.3,1) both}
+      @keyframes slideL{from{opacity:0;transform:translateX(52px)}to{opacity:1;transform:none}}
+      @keyframes slideR{from{opacity:0;transform:translateX(-52px)}to{opacity:1;transform:none}}
+      .btn,.add-btn,.chip,.tile{position:relative;overflow:hidden}
+      .ripple{
+        position:absolute;border-radius:50%;pointer-events:none;z-index:3;
+        background:radial-gradient(circle,rgba(255,200,130,.55) 0%,rgba(255,140,40,.28) 55%,transparent 72%);
+        transform:translate(-50%,-50%) scale(0);animation:rippleGo .55s ease-out forwards;
+      }
+      @keyframes rippleGo{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+      .card,.tile,.value,.warm-card{will-change:transform,opacity}
+      .hero-medal{transition:transform .18s ease-out}
+
+      .fly-flame{position:fixed;z-index:300;pointer-events:none;color:var(--flame);filter:drop-shadow(0 0 8px rgba(255,120,20,.8))}
+      .fly-flame .ic{width:30px;height:30px;fill:var(--flame)}
+
+      @media(min-width:900px){
+        nav.main{display:flex}
+        .top-actions{margin-left:0}
+        .order-top{display:inline-flex}
+        .tiles{grid-template-columns:repeat(4,1fr)}
+      }
+      @media(max-width:560px){
+        .brand-sub{display:none}
+        .hero{padding-top:44px}
+        .cart-line img{width:60px;height:60px}
+      }
+      @media (prefers-reduced-motion: reduce){
+        *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+        html{scroll-behavior:auto}
+        .reveal{opacity:1 !important;transform:none !important}
+        #scrollProgress{display:none}
+      }
+    </style>
+  </head>
+  <body>
+    <!-- SVG icon sprite: thin-line premium icons, no emojis -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+        <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+        <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
+        <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+        <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+        <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+        <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+        <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5 14.9 8.6 21.5 9.5 16.7 14.1 17.9 20.7 12 17.5 6.1 20.7 7.3 14.1 2.5 9.5 9.1 8.6Z"/></symbol>
+        <symbol id="i-bike" viewBox="0 0 24 24"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M5.5 17.5 9 10h6l3.5 7.5"/><path d="M9 10 7.5 6H5"/><path d="M15 10l-1.5-4h-2"/></symbol>
+        <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+        <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></symbol>
+        <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></symbol>
+        <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
+        <symbol id="i-insta" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></symbol>
+        <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+        <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.4a9 9 0 0 1 0 13.2"/></symbol>
+        <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></symbol>
+      </defs>
+    </svg>
+
+    <canvas id="embers" aria-hidden="true"></canvas>
+    <div id="scrollProgress" aria-hidden="true"></div>
+
+    <!-- Entrance gate: name + round flame button only -->
+    <div id="gate" role="dialog" aria-label="Ember n' Grill entrance">
+      <button class="gate-medal" id="gateBtn" aria-label="Enter Ember n' Grill">
+        <svg class="ic"><use href="#i-flame"/></svg>
+      </button>
+      <div>
+        <div class="gate-name">EMBER <em>n'</em> GRILL</div>
+        <div class="gate-sub" style="margin-top:10px">Cafe &amp; Fast Food</div>
+      </div>
+      <div class="gate-tap">Tap the flame to enter</div>
+    </div>
+
+    <div id="app">
+      <div class="topwrap">
+        <header class="top">
+          <a class="brand" href="#" data-go="home" aria-label="Ember n' Grill home">
+            <span class="brand-mark"><svg class="ic"><use href="#i-flame"/></svg></span>
+            <span class="brand-name">EMBER <em>n'</em> GRILL<span class="brand-sub">CAFE &amp; FAST FOOD</span></span>
+          </a>
+          <nav class="main" aria-label="Main">
+            <a href="#" data-go="home" data-nav="home">HOME</a>
+            <a href="#" data-go="menu" data-nav="menu">MENU</a>
+            <a href="#" data-go="story" data-nav="story">ABOUT</a>
+            <a href="#" data-go="visit" data-nav="visit">CONTACT</a>
+          </nav>
+          <div class="top-actions">
+            <button class="cart-btn sound-btn" id="soundToggle" aria-label="Turn sound off" aria-pressed="true" title="Sound on / off">
+              <svg class="ic"><use id="soundUse" href="#i-vol"/></svg>
+            </button>
+            <button class="cart-btn" id="cartBtn" data-go="cart" aria-label="Open cart">
+              <svg class="ic"><use href="#i-cart"/></svg>
+              <span class="cart-count" id="cartCount">0</span>
+            </button>
+            <button class="btn btn-solid order-top" data-go="cart"><svg class="ic sm"><use href="#i-flame"/></svg>Order Now</button>
+          </div>
+        </header>
+        <nav class="strip" aria-label="Shortcuts">
+          <a href="#" data-go="home" data-nav="home"><svg class="ic"><use href="#i-flame"/></svg>Home</a>
+          <a href="#" data-go="menu" data-nav="menu"><svg class="ic"><use href="#i-search"/></svg>Full Menu</a>
+          <a href="#" data-menu-cat="pizzas"><svg class="ic"><use href="#i-flame"/></svg>Pizzas</a>
+          <a href="#" data-menu-cat="grill"><svg class="ic"><use href="#i-flame"/></svg>From the Grill</a>
+          <a href="#" data-menu-cat="deals"><svg class="ic"><use href="#i-star"/></svg>Deals</a>
+          <a href="#" data-go="story" data-nav="story"><svg class="ic"><use href="#i-leaf"/></svg>Our Story</a>
+          <a href="#" data-go="visit" data-nav="visit"><svg class="ic"><use href="#i-pin"/></svg>Visit Us</a>
+          <a href="#" data-go="cart" data-nav="cart"><svg class="ic"><use href="#i-cart"/></svg>Cart</a>
+        </nav>
+      </div>
+
+      <main>
+        <!-- ============ HOME ============ -->
+        <section class="page" id="page-home">
+          <div class="hero">
+            <div class="hero-medal"><svg class="ic"><use href="#i-flame"/></svg></div>
+            <div class="hero-kicker">Cafe &amp; Fast Food</div>
+            <h1 class="h-display">EMBER <em style="font-style:italic;color:var(--flame)">n'</em><span class="row2">GRILL</span></h1>
+            <p>Pizzas, burgers, grill &amp; more — kissed by open flame and served with soul, straight off the coals to your table.</p>
+            <div class="hero-cta">
+              <button class="btn btn-solid" data-go="menu"><svg class="ic sm"><use href="#i-flame"/></svg>View Menu</button>
+              <button class="btn btn-ghost" data-go="story">Our Story</button>
+            </div>
+            <div class="hero-stats">
+              <div class="stat"><b>22+</b><span>Items on menu</span></div>
+              <div class="stat"><b>35 min</b><span>Avg. delivery</span></div>
+              <div class="stat"><b>4.9</b><span>Guest rating</span></div>
+            </div>
+            <div class="hero-glowline"></div>
+          </div>
+
+          <div class="wrap">
+            <div class="tiles">
+              <button class="tile" data-menu-cat="pizzas"><img src="assets/pizza-tikka.webp" alt="Wood-fired pizzas" loading="lazy" /><small>Wood-fired</small><span><svg class="ic"><use href="#i-flame"/></svg>Pizzas</span></button>
+              <button class="tile" data-menu-cat="burgers"><img src="assets/burger-beef.webp" alt="Flame-grilled burgers" loading="lazy" /><small>Smashed &amp; stacked</small><span><svg class="ic"><use href="#i-flame"/></svg>Burgers</span></button>
+              <button class="tile" data-menu-cat="grill"><img src="assets/grill-action.jpg" alt="Skewers grilling over open flame" loading="lazy" /><small>Off the coals</small><span><svg class="ic"><use href="#i-flame"/></svg>From the Grill</span></button>
+              <button class="tile" data-menu-cat="deals"><img src="assets/bbq-platter.jpg" alt="Sharing deals and platters" loading="lazy" /><small>Feed the table</small><span><svg class="ic"><use href="#i-flame"/></svg>Deals</span></button>
+            </div>
+
+            <div style="padding-top:44px">
+              <div class="kicker">Guest Favourites</div>
+              <h2 class="h-display sec-title">Forged in <em>Flame</em></h2>
+              <p class="sec-sub">The plates our guests order again and again — charred edges, molten cheese and sauces made in-house every morning.</p>
+              <div class="grid" id="homeGrid"></div>
+              <div style="text-align:center;padding:14px 0 4px">
+                <button class="btn btn-ghost" data-go="menu"><svg class="ic sm"><use href="#i-flame"/></svg>See the full menu</button>
+              </div>
+            </div>
+
+            <div class="band">
+              <div class="band-img"><img src="assets/chef.jpg" alt="Our grill master working the open flame" loading="lazy" /></div>
+              <div>
+                <div class="kicker">Our Story</div>
+                <h2 class="h-display">Born over <em>open</em> flame</h2>
+                <p>Ember n' Grill started with one charcoal grill, a handful of family recipes and a simple rule: <b>nothing leaves the kitchen until the flame has done its work.</b></p>
+                <p>Every pizza is hand-tossed, every patty is grilled to order, and every skewer rests over real coals — never a shortcut, never a freezer-to-plate rush.</p>
+                <button class="btn btn-solid" data-go="story"><svg class="ic sm"><use href="#i-flame"/></svg>Read our story</button>
+              </div>
+            </div>
+
+            <div class="band" style="padding-top:6px">
+              <div>
+                <div class="kicker">Visit Us</div>
+                <h2 class="h-display">Come <em>hungry</em>, leave happy</h2>
+                <p>Dine in with the family, grab a takeaway on the way home, or let us bring the grill to your door. The coals are lit from late morning till midnight, every single day.</p>
+                <div class="hero-cta" style="justify-content:flex-start">
+                  <button class="btn btn-solid" data-go="visit"><svg class="ic sm"><use href="#i-pin"/></svg>Find Us</button>
+                  <a class="btn btn-ghost" href="tel:+923001234567"><svg class="ic sm"><use href="#i-phone"/></svg>Call to Order</a>
+                </div>
+              </div>
+              <div class="band-img"><img src="assets/grill-action.jpg" alt="Chicken skewers sizzling over glowing coals" loading="lazy" /></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ MENU ============ -->
+        <section class="page" id="page-menu">
+          <div class="page-head">
+            <button class="back-btn" data-go="home"><svg class="ic sm"><use href="#i-back"/></svg>Back</button>
+          </div>
+          <div class="wrap" style="padding-top:14px">
+            <div class="kicker">The Menu</div>
+            <h2 class="h-display sec-title">Forged in <em>Flame</em></h2>
+            <p class="sec-sub">Pick a category, choose your size, and we fire it up. Everything is cooked to order over real flame.</p>
+            <div class="chips" id="catChips"></div>
+            <div class="searchbar">
+              <svg class="ic"><use href="#i-flame"/></svg>
+              <input id="menuSearch" type="search" placeholder="Search pizzas, burgers, deals…" aria-label="Search the menu" />
+            </div>
+            <div class="grid" id="menuGrid"></div>
+            <p class="empty-note" id="menuEmpty" style="display:none">Nothing on the grill matches that search. Try a different craving.</p>
+          </div>
+        </section>
+
+        <!-- ============ STORY ============ -->
+        <section class="page" id="page-story">
+          <div class="page-head">
+            <button class="back-btn" data-go="home"><svg class="ic sm"><use href="#i-back"/></svg>Back</button>
+          </div>
+          <div class="wrap" style="padding-top:20px">
+            <div class="kicker">The Grill Master's Journey</div>
+            <h2 class="h-display sec-title">A Journey of <em>Fire</em> &amp; Patience</h2>
+            <div class="band" style="padding-top:30px">
+              <div class="story-txt">
+                <p style="color:var(--muted);line-height:1.8;margin:0 0 14px">Every great flavour has a story, and ours began with a dream and a single-minded determination. Before Ember n' Grill had a name, it was just a backyard grill, a bag of charcoal and a cook who believed that <b style="color:var(--flame2)">fire, handled with patience, can turn simple ingredients into something unforgettable.</b></p>
+                <p style="color:var(--muted);line-height:1.8;margin:0 0 14px">Years were spent learning the craft the slow way — marinades tested a hundred times, dough proofed until it behaved, sauces rebuilt from scratch every time they fell short. No shortcuts survived. Only the recipes that made the whole street stop and ask "what is that smell?" made the cut.</p>
+                <div class="quote">"Through struggle comes something beautiful, and through patience comes the perfect meal."</div>
+                <p style="color:var(--muted);line-height:1.8;margin:0">Today the grill is bigger, but the rule is the same as day one: real coals, honest ingredients, and food cooked like it is for family — because around here, it is.</p>
+              </div>
+              <div>
+                <div class="round-photo">
+                  <img src="assets/chef.jpg" alt="The grill master at work over open flame" loading="lazy" />
+                  <div class="round-badge"><b>The Grill Master</b><span>Head Chef</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="warm-card">
+              <h3>From a Single Grill: <em>A Taste of Home</em></h3>
+              <p>Ember n' Grill is the realisation of that long dream. We are not just a restaurant; we are a table where the neighbourhood gathers. International kitchen standards, held to the warmth of home-style hospitality.</p>
+              <p>Every pizza we bake and every skewer we fire carries that journey with it — a reminder that good food is never rushed, and great food is always personal.</p>
+            </div>
+
+            <div class="values">
+              <div class="value"><svg class="ic"><use href="#i-leaf"/></svg><h4>Fresh, Every Morning</h4><p>Dough proofed daily, vegetables cut to order, marinades mixed fresh — nothing sits waiting from yesterday.</p></div>
+              <div class="value"><svg class="ic"><use href="#i-flame"/></svg><h4>Real Charcoal Only</h4><p>No gas shortcuts on the grill line. The smoke you taste comes from real coals, the way it should.</p></div>
+              <div class="value"><svg class="ic"><use href="#i-clock"/></svg><h4>Cooked When You Order</h4><p>Your food hits the flame after you order it — hot, rested and ready, never reheated.</p></div>
+            </div>
+            <div style="text-align:center;padding:16px 0 4px">
+              <button class="btn btn-solid" data-go="menu"><svg class="ic sm"><use href="#i-flame"/></svg>Taste the Story</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ VISIT / CONTACT ============ -->
+        <section class="page" id="page-visit">
+          <div class="page-head">
+            <button class="back-btn" data-go="home"><svg class="ic sm"><use href="#i-back"/></svg>Back</button>
+          </div>
+          <div class="wrap" style="padding-top:20px">
+            <div class="kicker">Find Us</div>
+            <h2 class="h-display sec-title">The City's <em>Finest</em> Flame</h2>
+            <div class="band" style="padding-top:26px;align-items:start">
+              <div>
+                <p style="color:var(--muted);line-height:1.75;margin:0">Our kitchen sits right on the main boulevard — follow the smell of charcoal and you are already close. Dine-in, takeaway and home delivery, all from one grill.</p>
+                <div class="loc-card">
+                  <svg class="ic lg"><use href="#i-pin"/></svg>
+                  <div><small>Our Location</small><p>Main Boulevard Road, Gulberg,<br />Lahore, Pakistan</p></div>
+                </div>
+                <div class="hero-cta" style="justify-content:flex-start">
+                  <a class="btn btn-solid" href="https://www.google.com/maps/search/?api=1&amp;query=Main+Boulevard+Gulberg+Lahore" target="_blank" rel="noopener"><svg class="ic sm"><use href="#i-pin"/></svg>Open in Maps</a>
+                  <a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Main+Boulevard+Gulberg+Lahore" target="_blank" rel="noopener"><svg class="ic sm"><use href="#i-star"/></svg>Review Us</a>
+                </div>
+                <div class="info-list" style="margin-top:22px">
+                  <div class="info-row"><svg class="ic"><use href="#i-clock"/></svg><div><small>Hours</small><span>Mon – Sun : 11 AM – 12 Midnight</span></div></div>
+                  <div class="info-row"><svg class="ic"><use href="#i-bike"/></svg><div><small>Delivery</small><span>Across the city in 35–45 minutes · Rs.150 fee · Free over Rs.2,000</span></div></div>
+                </div>
+              </div>
+              <div>
+                <h3 style="margin:2px 0 14px;font-size:1.6rem">Come <em style="color:var(--flame)">hungry</em></h3>
+                <div class="info-list">
+                  <div class="info-row"><svg class="ic"><use href="#i-pin"/></svg><div><small>Location</small><span>Main Boulevard Road, Gulberg, Lahore, Pakistan</span></div></div>
+                  <div class="info-row"><svg class="ic"><use href="#i-phone"/></svg><div><small>Phone</small><span><a href="tel:+923001234567">+92 300 123 4567</a></span></div></div>
+                  <div class="info-row"><svg class="ic"><use href="#i-mail"/></svg><div><small>Email</small><span><a href="mailto:hello@emberngrill.pk">hello@emberngrill.pk</a></span></div></div>
+                </div>
+                <form class="contact" id="contactForm" style="margin-top:20px">
+                  <div class="frow">
+                    <div class="field"><input id="cfName" type="text" placeholder="Your Name *" autocomplete="name" /></div>
+                    <div class="field"><input id="cfEmail" type="email" placeholder="Your Email" autocomplete="email" /></div>
+                  </div>
+                  <div class="field"><input id="cfSubject" type="text" placeholder="Subject" /></div>
+                  <div class="field"><textarea id="cfMsg" placeholder="Your message…"></textarea></div>
+                  <div class="social-row">
+                    <button class="btn btn-solid" type="submit"><svg class="ic sm"><use href="#i-send"/></svg>Send Message</button>
+                    <a class="btn btn-insta" href="https://www.instagram.com/" target="_blank" rel="noopener"><svg class="ic sm"><use href="#i-insta"/></svg>Instagram</a>
+                    <a class="btn btn-tik" href="https://www.tiktok.com/" target="_blank" rel="noopener"><svg class="ic sm"><use href="#i-music"/></svg>TikTok</a>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CART (review) ============ -->
+        <section class="page" id="page-cart">
+          <div class="page-head">
+            <button class="back-btn" data-go="menu"><svg class="ic sm"><use href="#i-back"/></svg>Back to Menu</button>
+          </div>
+          <div class="wrap" style="padding-top:16px">
+            <div class="kicker" style="text-align:left">Step 1 of 2 — Review</div>
+            <h2 class="h-display" style="font-size:clamp(1.9rem,5.5vw,2.6rem);margin:8px 0 4px">Your <em>Order</em></h2>
+            <div id="cartLines"></div>
+            <p class="empty-note" id="cartEmpty">Your cart is empty — the grill is waiting.<br /><br /><button class="btn btn-solid" data-go="menu"><svg class="ic sm"><use href="#i-flame"/></svg>Browse the Menu</button></p>
+            <div id="cartFoot">
+              <div class="totals">
+                <div class="row"><span>Subtotal</span><span id="ctSub">Rs.0</span></div>
+                <div class="row"><span>Delivery</span><span id="ctDel">Rs.150</span></div>
+                <div class="row" id="ctFreeRow" style="display:none"><span class="free-note">You unlocked free delivery</span><span></span></div>
+                <div class="row grand"><span>Total</span><b id="ctTotal">Rs.0</b></div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;padding:14px 0 6px">
+                <button class="btn btn-solid" id="toCheckout"><svg class="ic sm"><use href="#i-flame"/></svg>Proceed to Checkout</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CHECKOUT ============ -->
+        <section class="page" id="page-checkout">
+          <div class="page-head">
+            <button class="back-btn" data-go="cart"><svg class="ic sm"><use href="#i-back"/></svg>Back to Cart</button>
+          </div>
+          <div class="wrap" style="padding-top:16px;max-width:820px">
+            <div class="kicker" style="text-align:left">Step 2 of 2 — Checkout</div>
+            <h2 class="h-display" style="font-size:clamp(1.9rem,5.5vw,2.6rem);margin:8px 0 16px">Almost <em>There</em></h2>
+            <form id="coForm" novalidate>
+              <div class="form-grid">
+                <div class="field" id="f-name"><label class="flabel" for="coName">Full Name *</label><input id="coName" type="text" placeholder="e.g. Ahmed Raza" autocomplete="name" /><div class="err">Please enter your name.</div></div>
+                <div class="field" id="f-phone"><label class="flabel" for="coPhone">Phone Number *</label><input id="coPhone" type="tel" placeholder="03xx xxxxxxx" autocomplete="tel" /><div class="err">Enter a valid phone number.</div></div>
+                <div class="field wide" id="f-address"><label class="flabel" for="coAddress">Delivery Address *</label><input id="coAddress" type="text" placeholder="House, street, area, city" autocomplete="street-address" /><div class="err">Please enter your full address.</div></div>
+                <div class="field wide"><label class="flabel" for="coNote">Note for the kitchen (optional)</label><input id="coNote" type="text" placeholder="Extra spicy, less onion…" /></div>
+              </div>
+
+              <h3 style="margin:24px 0 10px;font-size:1.25rem">How would you like to <em style="color:var(--flame)">pay?</em></h3>
+              <div class="pay-methods">
+                <label class="pay-opt">
+                  <input type="radio" name="pay" value="cod" checked />
+                  <svg class="ic lg" style="color:var(--flame)"><use href="#i-cash"/></svg>
+                  <span style="flex:1"><b>Cash on Delivery</b><span>Pay the rider when your food arrives.</span></span>
+                </label>
+                <div class="pay-fields" id="pf-cod">
+                  <p><svg class="ic"><use href="#i-bike"/></svg><span>Keep the cash ready — our rider carries change for notes up to Rs.5,000. Your order total is <b id="codTotal" style="color:var(--flame2)">Rs.0</b>.</span></p>
+                </div>
+                <label class="pay-opt">
+                  <input type="radio" name="pay" value="card" />
+                  <svg class="ic lg" style="color:var(--flame)"><use href="#i-card"/></svg>
+                  <span style="flex:1"><b>Debit / Credit Card</b><span>Pay now, securely, before we fire up the grill.</span></span>
+                </label>
+                <div class="pay-fields" id="pf-card" style="display:none">
+                  <div class="form-grid">
+                    <div class="field wide" id="f-cardnum"><label class="flabel" for="ccNum">Card Number *</label><input id="ccNum" type="text" inputmode="numeric" placeholder="1234 5678 9012 3456" autocomplete="cc-number" /><div class="err">Enter the 16-digit card number.</div></div>
+                    <div class="field" id="f-cardexp"><label class="flabel" for="ccExp">Expiry *</label><input id="ccExp" type="text" inputmode="numeric" placeholder="MM / YY" autocomplete="cc-exp" /><div class="err">Enter expiry as MM/YY.</div></div>
+                    <div class="field" id="f-cardcvv"><label class="flabel" for="ccCvv">CVV *</label><input id="ccCvv" type="password" inputmode="numeric" placeholder="•••" autocomplete="cc-csc" /><div class="err">Enter the 3-digit CVV.</div></div>
+                  </div>
+                </div>
+                <label class="pay-opt">
+                  <input type="radio" name="pay" value="wallet" />
+                  <svg class="ic lg" style="color:var(--flame)"><use href="#i-wallet"/></svg>
+                  <span style="flex:1"><b>Mobile Wallet</b><span>JazzCash or Easypaisa — we confirm on call.</span></span>
+                </label>
+                <div class="pay-fields" id="pf-wallet" style="display:none">
+                  <div class="form-grid">
+                    <div class="field" id="f-walprov"><label class="flabel" for="wProv">Provider *</label>
+                      <select id="wProv"><option value="">Select provider</option><option>JazzCash</option><option>Easypaisa</option></select>
+                      <div class="err">Choose your wallet provider.</div></div>
+                    <div class="field" id="f-walnum"><label class="flabel" for="wNum">Wallet Number *</label><input id="wNum" type="tel" inputmode="numeric" placeholder="03xx xxxxxxx" /><div class="err">Enter your 11-digit wallet number.</div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="totals" style="max-width:none;margin:10px 0 0">
+                <div class="row"><span>Subtotal</span><span id="coSub">Rs.0</span></div>
+                <div class="row"><span>Delivery</span><span id="coDel">Rs.150</span></div>
+                <div class="row grand"><span>Total to pay</span><b id="coTotal">Rs.0</b></div>
+              </div>
+              <button class="btn btn-solid" type="submit" style="width:100%;margin-top:16px;min-height:52px;font-size:.86rem"><svg class="ic sm"><use href="#i-flame"/></svg>Order Now</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ============ CONFIRMATION ============ -->
+        <section class="page" id="page-done">
+          <div class="done-hero">
+            <div class="done-ring"><svg class="ic"><use href="#i-check"/></svg></div>
+            <div class="kicker">Order Confirmed</div>
+            <h2 class="h-display" style="font-size:clamp(2rem,6vw,3rem);margin:10px 0 8px">The grill is <em>lit</em></h2>
+            <p style="color:var(--muted);max-width:460px;margin:0 auto;line-height:1.7">Thank you. Your order is on the flame and our rider will reach you in about <b style="color:var(--flame2)">35–45 minutes</b>. We will call to confirm shortly.</p>
+            <div class="summary-card" id="doneSummary"></div>
+            <div style="display:flex;gap:11px;justify-content:center;flex-wrap:wrap;margin-top:22px">
+              <button class="btn btn-solid" data-go="menu"><svg class="ic sm"><use href="#i-flame"/></svg>Order More</button>
+              <button class="btn btn-ghost" data-go="home">Back to Home</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <div class="foot">
+          <div class="foot-top">
+            <a class="brand" href="#" data-go="home">
+              <span class="brand-mark"><svg class="ic"><use href="#i-flame"/></svg></span>
+              <span class="brand-name">EMBER <em>n'</em> GRILL</span>
+            </a>
+            <div class="foot-links">
+              <a href="#" data-go="menu">Menu</a>
+              <a href="#" data-go="story">About</a>
+              <a href="#" data-go="visit">Contact</a>
+              <a href="https://www.instagram.com/" target="_blank" rel="noopener"><svg class="ic sm"><use href="#i-insta"/></svg>Instagram</a>
+              <a href="https://www.tiktok.com/" target="_blank" rel="noopener"><svg class="ic sm"><use href="#i-music"/></svg>TikTok</a>
+            </div>
+          </div>
+          <div class="foot-base">
+            <span>© 2026 Ember n' Grill · Lahore</span>
+            <span class="fl">Made over open flame <svg class="ic"><use href="#i-flame"/></svg></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- item detail sheet -->
+    <div class="sheet-back" id="sheetBack"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Item details">
+      <button class="sheet-close" id="sheetClose" aria-label="Close details"><svg class="ic"><use href="#i-x"/></svg></button>
+      <img class="hero-img" id="shImg" alt="" />
+      <div class="sheet-body">
+        <h3 id="shName"></h3>
+        <p id="shDesc"></p>
+        <div class="sizes" id="shSizes"></div>
+        <div class="sheet-row">
+          <div>
+            <div class="flabel" style="margin-bottom:4px">Quantity</div>
+            <div class="stepper">
+              <button id="shMinus" aria-label="Decrease quantity"><svg class="ic sm"><use href="#i-minus"/></svg></button>
+              <b id="shQty">1</b>
+              <button id="shPlus" aria-label="Increase quantity"><svg class="ic sm"><use href="#i-plus"/></svg></button>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div class="flabel" style="margin-bottom:4px">Total</div>
+            <div class="price" id="shPrice" style="font-size:1.4rem">Rs.0</div>
+          </div>
+        </div>
+        <button class="add-btn" id="shAdd" style="margin-top:18px;min-height:50px"><svg class="ic"><use href="#i-flame"/></svg>Add to Cart</button>
+      </div>
+    </div>
+
+    <!-- floating chatbot -->
+    <button class="chat-fab" id="chatFab" aria-label="Chat with Ember assistant">
+      <span class="fab-core"><svg class="ic"><use href="#i-flame"/></svg><span class="dot"></span></span>
+    </button>
+    <div class="chat-panel" id="chatPanel" role="dialog" aria-label="Ember assistant chat">
+      <div class="chat-head">
+        <span class="chat-ava"><svg class="ic"><use href="#i-flame"/></svg></span>
+        <div><b>Ember Assistant</b><span>Online — replies instantly</span></div>
+        <button class="chat-x" id="chatClose" aria-label="Close chat"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="chat-msgs" id="chatMsgs"></div>
+      <div class="chat-chips" id="chatChips">
+        <button data-q="What deals do you have?">Today's deals</button>
+        <button data-q="What are your opening hours?">Opening hours</button>
+        <button data-q="Where are you located?">Location</button>
+        <button data-q="What is most popular?">Best sellers</button>
+      </div>
+      <form class="chat-input" id="chatForm">
+        <input id="chatText" type="text" placeholder="Ask about the menu, deals, hours…" aria-label="Type your message" autocomplete="off" />
+        <button class="chat-send" type="submit" aria-label="Send message"><svg class="ic"><use href="#i-send"/></svg></button>
+      </form>
+    </div>
+
+    <script>
+      "use strict";
+      /* ================= data ================= */
+      var SIZES = ["Small","Medium","Large","XL"];
+      var MENU = [
+        {id:"tikka",   cat:"pizzas", name:"Chicken Tikka Pizza",   desc:"Char-grilled tikka chunks, mozzarella and red onion on a hand-tossed base.", img:"assets/pizza-tikka.webp",   sizes:[810,1090,1360,1690], badge:"Popular"},
+        {id:"fajita",  cat:"pizzas", name:"Chicken Fajita Pizza",  desc:"Smoky fajita chicken, capsicum and onion with a gentle spice kick.",        img:"assets/pizza-fajita.webp",  sizes:[810,1090,1360,1690], badge:"Spicy"},
+        {id:"cheese",  cat:"pizzas", name:"Cheese Gold Pizza",     desc:"Only cheese inside — pure golden, gooey mozzarella bliss.",                 img:"assets/pizza-cheese.webp",  sizes:[760,1020,1290,1590]},
+        {id:"peri",    cat:"pizzas", name:"Peri-Peri Pizza",       desc:"Tangy peri-peri sauce with juicy chicken bites and jalapeño heat.",          img:"assets/pizza-peri.jpg",     sizes:[860,1150,1420,1790], badge:"Spicy"},
+        {id:"supreme", cat:"pizzas", name:"Chicken Supreme Pizza", desc:"Loaded with chicken, olives, mushrooms and sweet peppers.",                  img:"assets/pizza-supreme.jpg",  sizes:[890,1190,1490,1850]},
+        {id:"smokehouse", cat:"burgers", name:"Smokehouse Beef Burger", desc:"Flame-grilled beef patty, smoked sauce, cheddar and caramelised onion.", img:"assets/burger-beef.webp",  price:650, badge:"Popular"},
+        {id:"zinger",  cat:"burgers", name:"Crispy Zinger Burger", desc:"Crunchy fried chicken thigh, house sauce and crisp lettuce.",                 img:"assets/burger-zinger.jpg", price:550, badge:"Popular"},
+        {id:"grilledburger", cat:"burgers", name:"Grilled Chicken Burger", desc:"Char-grilled chicken fillet with cheese, tomato and garlic mayo.",    img:"assets/burger-grilled.webp", price:620},
+        {id:"wrap",    cat:"burgers", name:"Grilled Chicken Wrap", desc:"Grill-marked tortilla, chicken strips, fresh salad and ranch dressing.",       img:"assets/wrap.jpg",          price:480},
+        {id:"platter", cat:"grill", name:"Ember BBQ Platter",      desc:"Tikka, kebabs and wings straight off the coals — serves 3 to 4, with naan and chutneys.", img:"assets/bbq-platter.jpg", price:2450, badge:"Popular"},
+        {id:"tikkaskewer", cat:"grill", name:"Chicken Tikka Skewers", desc:"Overnight-marinated tikka cubes charred on charcoal, with onion and lemon.", img:"assets/tikka-skewers.jpg", price:720},
+        {id:"kebab",   cat:"grill", name:"Seekh Kebab Plate",      desc:"Hand-minced beef and chicken kebabs — soft inside, smoky outside.",            img:"assets/kebab.jpg",         price:640},
+        {id:"wings",   cat:"sides", name:"Fire Wings",             desc:"Six wings tossed in our signature fire glaze. Handle with care.",              img:"assets/wings.jpg",         price:520, badge:"Spicy"},
+        {id:"fries",   cat:"sides", name:"Loaded Fries",           desc:"Cheese sauce, jalapeños and chicken bits over golden fries.",                  img:"assets/fries.webp",        price:450},
+        {id:"broast",  cat:"sides", name:"Crispy Broast",          desc:"Four pressure-fried pieces — crisp skin, juicy centre, fries on the side.",    img:"assets/broast.jpg",        price:990},
+        {id:"penne",   cat:"pasta", name:"Creamy Penne Pasta",     desc:"Penne folded through a rich, creamy white sauce with herbs.",                  img:"assets/pasta.webp",        price:780},
+        {id:"alfredo", cat:"pasta", name:"Chicken Alfredo Pasta",  desc:"Grilled chicken over silky alfredo, finished with parmesan.",                  img:"assets/pasta-alfredo.jpg", price:860, badge:"Popular"},
+        {id:"margarita", cat:"drinks", name:"Mint Margarita",      desc:"Fresh mint, lemon and soda over crushed ice. The grill's best friend.",        img:"assets/drink.jpg",         price:250},
+        {id:"sundae",  cat:"drinks", name:"Choco Fudge Sundae",    desc:"Vanilla scoops, warm chocolate fudge, whipped cream and a cherry on top.",     img:"assets/sundae.jpg",        price:380},
+        {id:"familydeal", cat:"deals", name:"Family Grill Deal",   desc:"BBQ platter, one large pizza, loaded fries and 4 drinks — the full table.",    img:"assets/bbq-platter.jpg",   price:3999, badge:"Popular"},
+        {id:"pizzanight", cat:"deals", name:"Pizza Night Deal",    desc:"Two medium pizzas with 2 drinks — made for sharing.",                           img:"assets/pizza-tikka.webp",  price:1999},
+        {id:"zingerduo", cat:"deals", name:"Zinger Duo Deal",      desc:"Two zinger burgers with fries and 2 drinks.",                                   img:"assets/burger-zinger.jpg", price:999}
+      ];
+      var CATS = [
+        {id:"all", label:"All"},
+        {id:"pizzas", label:"Pizzas"},
+        {id:"burgers", label:"Burgers & Wraps"},
+        {id:"grill", label:"From the Grill"},
+        {id:"sides", label:"Wings & Broast"},
+        {id:"pasta", label:"Pasta"},
+        {id:"drinks", label:"Drinks & Desserts"},
+        {id:"deals", label:"Deals"}
+      ];
+      var DELIVERY_FEE = 150, FREE_OVER = 2000;
+      var rs = function(n){ return "Rs." + n.toLocaleString("en-US"); };
+      var byId = function(id){ return MENU.find(function(m){ return m.id===id; }); };
+      var unitPrice = function(item, sizeIdx){ return item.sizes ? item.sizes[sizeIdx] : item.price; };
+
+      /* ================= state ================= */
+      var cart = {}; /* key: id|sizeIdx -> {id,size,qty} */
+      var curPage = "home", prevPage = "home";
+      var activeCat = "all", searchQ = "";
+      var cardSize = {}; /* per-card selected size index */
+      MENU.forEach(function(m){ cardSize[m.id] = m.sizes ? 1 : 0; });
+
+      /* ================= router ================= */
+      function go(page, dir){
+        if(page === curPage){ window.scrollTo({top:0,behavior:"smooth"}); return; }
+        prevPage = curPage; curPage = page;
+        document.querySelectorAll(".page").forEach(function(p){ p.classList.remove("active","slide-l","slide-r"); });
+        var pg = document.getElementById("page-"+page);
+        pg.classList.add("active");
+        if(dir === "l" || dir === "r"){
+          void pg.offsetWidth;
+          pg.classList.add(dir === "l" ? "slide-l" : "slide-r");
+        }
+        if(typeof tagReveals === "function") tagReveals(pg);
+        document.querySelectorAll("[data-nav]").forEach(function(a){
+          a.classList.toggle("on", a.getAttribute("data-nav")===page);
+        });
+        window.scrollTo(0,0);
+        if(page==="cart") renderCart();
+        if(page==="checkout") renderCheckout();
+      }
+      document.addEventListener("click", function(e){
+        var g = e.target.closest("[data-go]");
+        if(g){ e.preventDefault(); go(g.getAttribute("data-go")); return; }
+        var mc = e.target.closest("[data-menu-cat]");
+        if(mc){ e.preventDefault(); setCategory(mc.getAttribute("data-menu-cat")); go("menu"); }
+      });
+
+      /* ================= menu rendering ================= */
+      function badgeHTML(b){
+        if(!b) return "";
+        var cls = b==="Spicy" ? "badge spicy" : "badge";
+        var icon = b==="Spicy" ? "i-flame" : "i-star";
+        return '<span class="'+cls+'"><svg class="ic"><use href="#'+icon+'"/></svg>'+b+'</span>';
+      }
+      function cardHTML(m){
+        var sz = cardSize[m.id];
+        var sizes = "";
+        if(m.sizes){
+          sizes = '<div class="sizes">' + m.sizes.map(function(p,i){
+            return '<button class="size'+(i===sz?" on":"")+'" data-size="'+i+'" data-for="'+m.id+'">'+SIZES[i]+'</button>';
+          }).join("") + '</div>';
+        }
+        return '<article class="card">' +
+          '<div class="card-img" data-detail="'+m.id+'"><img src="'+m.img+'" alt="'+m.name+'" loading="lazy" />' + badgeHTML(m.badge) +
+          '<span class="tap-hint">Tap for details</span></div>' +
+          '<div class="card-body"><h3>'+m.name+'</h3><p>'+m.desc+'</p>' + sizes +
+          '<div class="price">'+rs(unitPrice(m,sz))+(m.sizes?' <small>'+SIZES[sz]+'</small>':'')+'</div>' +
+          '<button class="add-btn" data-add="'+m.id+'"><svg class="ic"><use href="#i-flame"/></svg>Add to Cart</button>' +
+          '</div></article>';
+      }
+      function renderMenu(){
+        var list = MENU.filter(function(m){
+          var okCat = activeCat==="all" || m.cat===activeCat;
+          var okQ = !searchQ || (m.name+" "+m.desc).toLowerCase().indexOf(searchQ)>-1;
+          return okCat && okQ;
+        });
+        document.getElementById("menuGrid").innerHTML = list.map(cardHTML).join("");
+        if(typeof tagReveals === "function") tagReveals(document.getElementById("menuGrid"));
+        document.getElementById("menuEmpty").style.display = list.length ? "none" : "block";
+      }
+      function renderHome(){
+        var favs = MENU.filter(function(m){ return m.badge==="Popular"; }).slice(0,4);
+        document.getElementById("homeGrid").innerHTML = favs.map(cardHTML).join("");
+        if(typeof tagReveals === "function") tagReveals(document.getElementById("homeGrid"));
+      }
+      function renderChips(){
+        document.getElementById("catChips").innerHTML = CATS.map(function(c){
+          return '<button class="chip'+(c.id===activeCat?" on":"")+'" data-cat="'+c.id+'"><svg class="ic"><use href="#i-flame"/></svg>'+c.label+'</button>';
+        }).join("");
+      }
+      function setCategory(c){ activeCat = c; renderChips(); renderMenu(); }
+      document.getElementById("catChips").addEventListener("click", function(e){
+        var b = e.target.closest("[data-cat]"); if(b) setCategory(b.getAttribute("data-cat"));
+      });
+      document.getElementById("menuSearch").addEventListener("input", function(e){
+        searchQ = e.target.value.trim().toLowerCase(); renderMenu();
+      });
+      document.addEventListener("click", function(e){
+        var s = e.target.closest("[data-size]");
+        if(s){
+          cardSize[s.getAttribute("data-for")] = parseInt(s.getAttribute("data-size"),10);
+          renderMenu(); renderHome();
+          return;
+        }
+        var a = e.target.closest("[data-add]");
+        if(a){ addToCart(a.getAttribute("data-add"), cardSize[a.getAttribute("data-add")], 1, a); return; }
+        var d = e.target.closest("[data-detail]");
+        if(d){ openSheet(d.getAttribute("data-detail")); }
+      });
+
+      /* ================= cart ================= */
+      function cartCountTotal(){
+        var n=0; Object.keys(cart).forEach(function(k){ n += cart[k].qty; }); return n;
+      }
+      function cartSubtotal(){
+        var t=0; Object.keys(cart).forEach(function(k){ var l=cart[k]; t += unitPrice(byId(l.id), l.size) * l.qty; }); return t;
+      }
+      function updateBadge(bump){
+        var el = document.getElementById("cartCount");
+        el.textContent = cartCountTotal();
+        if(bump){ el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+      }
+      function addToCart(id, size, qty, fromEl){
+        var key = id+"|"+size;
+        if(cart[key]) cart[key].qty += qty; else cart[key] = {id:id, size:size, qty:qty};
+        updateBadge(false);
+        if(fromEl) flyFlame(fromEl); else updateBadge(true);
+      }
+      function flyFlame(fromEl){
+        var target = document.getElementById("cartBtn");
+        var r1 = fromEl.getBoundingClientRect(), r2 = target.getBoundingClientRect();
+        var f = document.createElement("div");
+        f.className = "fly-flame";
+        f.innerHTML = '<svg class="ic"><use href="#i-flame"/></svg>';
+        f.style.left = (r1.left + r1.width/2 - 15) + "px";
+        f.style.top = (r1.top + r1.height/2 - 15) + "px";
+        document.body.appendChild(f);
+        var dx = (r2.left + r2.width/2) - (r1.left + r1.width/2);
+        var dy = (r2.top + r2.height/2) - (r1.top + r1.height/2);
+        var anim = f.animate([
+          { transform:"translate(0,0) scale(1)", opacity:1 },
+          { transform:"translate("+(dx*0.5)+"px,"+(dy-90)+"px) scale(.75)", opacity:1, offset:.55 },
+          { transform:"translate("+dx+"px,"+dy+"px) scale(.25)", opacity:.6 }
+        ], { duration:720, easing:"cubic-bezier(.45,.02,.35,1)" });
+        anim.onfinish = function(){ f.remove(); updateBadge(true); };
+      }
+      function renderCart(){
+        var box = document.getElementById("cartLines");
+        var keys = Object.keys(cart);
+        document.getElementById("cartEmpty").style.display = keys.length ? "none" : "block";
+        document.getElementById("cartFoot").style.display = keys.length ? "block" : "none";
+        box.innerHTML = keys.map(function(k){
+          var l = cart[k], m = byId(l.id), up = unitPrice(m, l.size);
+          return '<div class="cart-line"><img src="'+m.img+'" alt="'+m.name+'" />' +
+            '<div class="grow"><h4>'+m.name+'</h4>' +
+            '<div class="meta">'+(m.sizes ? SIZES[l.size]+" · " : "")+rs(up)+' each</div>' +
+            '<div style="margin-top:8px"><span class="stepper">' +
+            '<button data-dec="'+k+'" aria-label="Decrease"><svg class="ic sm"><use href="#i-minus"/></svg></button><b>'+l.qty+'</b>' +
+            '<button data-inc="'+k+'" aria-label="Increase"><svg class="ic sm"><use href="#i-plus"/></svg></button></span></div></div>' +
+            '<div style="text-align:right"><div class="line-total">'+rs(up*l.qty)+'</div>' +
+            '<button class="rm-btn" data-rm="'+k+'" aria-label="Remove item" style="margin-top:6px"><svg class="ic sm"><use href="#i-x"/></svg></button></div></div>';
+        }).join("");
+        if(typeof tagReveals === "function") tagReveals(box);
+        var sub = cartSubtotal(), del = sub >= FREE_OVER || sub===0 ? 0 : DELIVERY_FEE;
+        document.getElementById("ctSub").textContent = rs(sub);
+        document.getElementById("ctDel").textContent = del===0 ? "Free" : rs(del);
+        document.getElementById("ctFreeRow").style.display = (sub>=FREE_OVER) ? "flex" : "none";
+        document.getElementById("ctTotal").textContent = rs(sub+del);
+      }
+      document.getElementById("cartLines").addEventListener("click", function(e){
+        var inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]"), rm = e.target.closest("[data-rm]");
+        if(inc){ cart[inc.getAttribute("data-inc")].qty++; }
+        else if(dec){ var k=dec.getAttribute("data-dec"); cart[k].qty--; if(cart[k].qty<1) delete cart[k]; }
+        else if(rm){ delete cart[rm.getAttribute("data-rm")]; }
+        else return;
+        updateBadge(false); renderCart();
+      });
+      document.getElementById("toCheckout").addEventListener("click", function(){
+        if(cartCountTotal()>0) go("checkout");
+      });
+
+      /* ================= detail sheet ================= */
+      var sheetItem = null, sheetSize = 1, sheetQty = 1;
+      function openSheet(id){
+        sheetItem = byId(id); sheetSize = cardSize[id]; sheetQty = 1;
+        document.getElementById("shImg").src = sheetItem.img;
+        document.getElementById("shImg").alt = sheetItem.name;
+        document.getElementById("shName").textContent = sheetItem.name;
+        document.getElementById("shDesc").textContent = sheetItem.desc;
+        renderSheetSizes(); renderSheetPrice();
+        document.getElementById("sheetBack").classList.add("open");
+        document.getElementById("sheet").classList.add("open");
+      }
+      function closeSheet(){
+        document.getElementById("sheetBack").classList.remove("open");
+        document.getElementById("sheet").classList.remove("open");
+      }
+      function renderSheetSizes(){
+        var box = document.getElementById("shSizes");
+        if(!sheetItem.sizes){ box.innerHTML = ""; return; }
+        box.innerHTML = sheetItem.sizes.map(function(p,i){
+          return '<button class="size'+(i===sheetSize?" on":"")+'" data-shsize="'+i+'">'+SIZES[i]+' · '+rs(p)+'</button>';
+        }).join("");
+      }
+      function renderSheetPrice(){
+        document.getElementById("shQty").textContent = sheetQty;
+        document.getElementById("shPrice").textContent = rs(unitPrice(sheetItem, sheetSize) * sheetQty);
+      }
+      document.getElementById("shSizes").addEventListener("click", function(e){
+        var b = e.target.closest("[data-shsize]"); if(!b) return;
+        sheetSize = parseInt(b.getAttribute("data-shsize"),10); renderSheetSizes(); renderSheetPrice();
+      });
+      document.getElementById("shPlus").addEventListener("click", function(){ sheetQty = Math.min(20, sheetQty+1); renderSheetPrice(); });
+      document.getElementById("shMinus").addEventListener("click", function(){ sheetQty = Math.max(1, sheetQty-1); renderSheetPrice(); });
+      document.getElementById("shAdd").addEventListener("click", function(){
+        cardSize[sheetItem.id] = sheetSize;
+        addToCart(sheetItem.id, sheetSize, sheetQty, document.getElementById("shAdd"));
+        renderMenu(); renderHome();
+        closeSheet();
+      });
+      document.getElementById("sheetClose").addEventListener("click", closeSheet);
+      document.getElementById("sheetBack").addEventListener("click", closeSheet);
+
+      /* ================= checkout ================= */
+      var payMethod = "cod";
+      function renderCheckout(){
+        var sub = cartSubtotal(), del = sub >= FREE_OVER ? 0 : DELIVERY_FEE;
+        document.getElementById("coSub").textContent = rs(sub);
+        document.getElementById("coDel").textContent = del===0 ? "Free" : rs(del);
+        document.getElementById("coTotal").textContent = rs(sub+del);
+        document.getElementById("codTotal").textContent = rs(sub+del);
+      }
+      document.querySelectorAll('input[name="pay"]').forEach(function(r){
+        r.addEventListener("change", function(){
+          payMethod = r.value;
+          ["cod","card","wallet"].forEach(function(m){
+            document.getElementById("pf-"+m).style.display = (m===payMethod) ? "block" : "none";
+          });
+        });
+      });
+      function setInvalid(id, bad){ document.getElementById(id).classList.toggle("invalid", bad); return !bad; }
+      document.getElementById("coForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        var ok = true;
+        var name = document.getElementById("coName").value.trim();
+        var phone = document.getElementById("coPhone").value.replace(/\D/g,"");
+        var addr = document.getElementById("coAddress").value.trim();
+        ok = setInvalid("f-name", name.length < 3) && ok;
+        ok = setInvalid("f-phone", phone.length < 10 || phone.length > 13) && ok;
+        ok = setInvalid("f-address", addr.length < 8) && ok;
+        if(payMethod === "card"){
+          var num = document.getElementById("ccNum").value.replace(/\D/g,"");
+          var exp = document.getElementById("ccExp").value.trim();
+          var cvv = document.getElementById("ccCvv").value.replace(/\D/g,"");
+          ok = setInvalid("f-cardnum", num.length !== 16) && ok;
+          ok = setInvalid("f-cardexp", !/^(0[1-9]|1[0-2])\s?\/\s?\d{2}$/.test(exp)) && ok;
+          ok = setInvalid("f-cardcvv", cvv.length !== 3) && ok;
+        }
+        if(payMethod === "wallet"){
+          var prov = document.getElementById("wProv").value;
+          var wnum = document.getElementById("wNum").value.replace(/\D/g,"");
+          ok = setInvalid("f-walprov", !prov) && ok;
+          ok = setInvalid("f-walnum", wnum.length !== 11) && ok;
+        }
+        if(!ok){
+          if(window.SFX) SFX.error();
+          var bad = document.querySelector(".field.invalid");
+          if(bad) bad.scrollIntoView({behavior:"smooth", block:"center"});
+          return;
+        }
+        var sub = cartSubtotal(), del = sub >= FREE_OVER ? 0 : DELIVERY_FEE;
+        var orderNo = "EG-" + Math.floor(10000 + Math.random()*90000);
+        var payLabel = payMethod==="cod" ? "Cash on Delivery" : payMethod==="card" ? "Card (paid online)" : "Mobile Wallet — " + document.getElementById("wProv").value;
+        var lines = Object.keys(cart).map(function(k){
+          var l = cart[k], m = byId(l.id);
+          return '<div class="row"><span>'+l.qty+" × "+m.name+(m.sizes ? " ("+SIZES[l.size]+")" : "")+'</span><b>'+rs(unitPrice(m,l.size)*l.qty)+'</b></div>';
+        }).join("");
+        document.getElementById("doneSummary").innerHTML =
+          '<div class="row"><span>Order number</span><b>'+orderNo+'</b></div>' +
+          '<div class="row"><span>Name</span><b>'+name.replace(/</g,"&lt;")+'</b></div>' +
+          '<div class="row"><span>Deliver to</span><b>'+addr.replace(/</g,"&lt;")+'</b></div>' +
+          '<div class="row"><span>Payment</span><b>'+payLabel+'</b></div>' + lines +
+          '<div class="row"><span>Delivery</span><b>'+(del===0?"Free":rs(del))+'</b></div>' +
+          '<div class="row grand"><span>Total</span><b>'+rs(sub+del)+'</b></div>';
+        cart = {}; updateBadge(false);
+        if(window.SFX) SFX.success();
+        go("done");
+      });
+
+      /* ================= contact form -> mailto ================= */
+      document.getElementById("contactForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        var n = document.getElementById("cfName").value.trim();
+        var em = document.getElementById("cfEmail").value.trim();
+        var s = document.getElementById("cfSubject").value.trim() || "Message from the website";
+        var m = document.getElementById("cfMsg").value.trim();
+        var body = "Name: " + n + "\nEmail: " + em + "\n\n" + m;
+        window.location.href = "mailto:hello@emberngrill.pk?subject=" + encodeURIComponent(s) + "&body=" + encodeURIComponent(body);
+      });
+
+      /* ================= chatbot ================= */
+      var chatOpened = false;
+      var chatPanel = document.getElementById("chatPanel");
+      var chatMsgs = document.getElementById("chatMsgs");
+      function addMsg(text, who){
+        var d = document.createElement("div");
+        d.className = "msg " + who;
+        d.textContent = text;
+        chatMsgs.appendChild(d);
+        chatMsgs.scrollTop = chatMsgs.scrollHeight;
+        return d;
+      }
+      function botReply(q){
+        var t = document.createElement("div");
+        t.className = "msg bot typing"; t.innerHTML = "<i></i><i></i><i></i>";
+        chatMsgs.appendChild(t); chatMsgs.scrollTop = chatMsgs.scrollHeight;
+        setTimeout(function(){
+          t.remove();
+          addMsg(answerFor(q), "bot");
+          if(window.SFX) SFX.tone(740, 0.09, {vol:0.03});
+        }, 650);
+      }
+      function catList(catId){
+        return MENU.filter(function(m){ return m.cat===catId; }).map(function(m){
+          return m.name + " — " + rs(m.sizes ? m.sizes[1] : m.price) + (m.sizes ? " (Medium)" : "");
+        }).join("\n");
+      }
+      function answerFor(raw){
+        var q = raw.toLowerCase();
+        var item = MENU.find(function(m){ return q.indexOf(m.name.toLowerCase()) > -1 || q.indexOf(m.id) > -1; });
+        if(item) return item.name + " is " + rs(item.sizes ? item.sizes[1] : item.price) + (item.sizes ? " for a Medium (Small " + rs(item.sizes[0]) + ", Large " + rs(item.sizes[2]) + ", XL " + rs(item.sizes[3]) + ")" : "") + ". " + item.desc + " Tap Add to Cart on the menu and I will keep the coals ready.";
+        if(/deal/.test(q)) return "Today's deals:\n" + catList("deals") + "\nThe Family Grill Deal feeds 3 to 4 people and is our best value.";
+        if(/hour|open|close|timing|time/.test(q)) return "We are open every day, Monday to Sunday, 11 AM to 12 Midnight. The grill stays hot till close.";
+        if(/where|location|address|reach|direction/.test(q)) return "You will find us on Main Boulevard Road, Gulberg, Lahore. The Visit page has an Open in Maps button for directions.";
+        if(/deliver|delivery|shipping/.test(q)) return "We deliver across the city in about 35–45 minutes. Delivery is Rs.150, and free on orders over Rs.2,000.";
+        if(/pizza/.test(q)) return "Our pizzas (Medium prices):\n" + catList("pizzas") + "\nEvery pizza also comes in Small, Large and XL.";
+        if(/burger|zinger|wrap/.test(q)) return "Burgers & wraps:\n" + catList("burgers") + "\nThe Crispy Zinger is the crowd favourite.";
+        if(/grill|bbq|kebab|tikka|platter/.test(q)) return "Straight off the coals:\n" + catList("grill");
+        if(/pasta/.test(q)) return "Pasta:\n" + catList("pasta");
+        if(/wing|broast|fries/.test(q)) return "Wings & broast:\n" + catList("sides");
+        if(/drink|dessert|ice ?cream|sundae|margarita|sweet/.test(q)) return "Drinks & desserts:\n" + catList("drinks") + "\nThe Mint Margarita cuts through the spice perfectly.";
+        if(/popular|best|recommend|famous|special/.test(q)) return "Our best sellers are the Chicken Tikka Pizza, Smokehouse Beef Burger, Ember BBQ Platter and Chicken Alfredo Pasta. If it is your first visit, start with the Tikka Pizza.";
+        if(/price|cost|menu|rate/.test(q)) return "The full menu is on the Menu page — pizzas from Rs.760, burgers from Rs.480 and deals from Rs.999. Ask me about any single item by name and I will give you its exact price.";
+        if(/order|cart|buy|book/.test(q)) return "Ordering is easy: open the Menu, tap Add to Cart on what you like, then hit Order Now in the cart. You can pay cash on delivery, by card, or with JazzCash / Easypaisa.";
+        if(/pay|payment|card|cash|jazzcash|easypaisa/.test(q)) return "We accept Cash on Delivery, debit/credit cards, and mobile wallets (JazzCash and Easypaisa). You choose at checkout — only that method's fields appear.";
+        if(/hi|hello|hey|aoa|assalam|salam/.test(q)) return "Hello and welcome to Ember n' Grill. Ask me about the menu, today's deals, delivery or our hours — or tap one of the quick questions below.";
+        if(/thank|shukria/.test(q)) return "Anytime. Come hungry — we will handle the rest.";
+        return "I can help with the menu, prices, today's deals, delivery, hours and our location. Try asking \"pizza prices\" or \"what is popular?\" — or tap a quick question below.";
+      }
+      document.getElementById("chatFab").addEventListener("click", function(){
+        chatPanel.classList.toggle("open");
+        if(chatPanel.classList.contains("open") && !chatOpened){
+          chatOpened = true;
+          addMsg("Hello, welcome to Ember n' Grill. I am Ember, your order assistant. Ask me about the menu, deals, delivery or hours.", "bot");
+        }
+      });
+      document.getElementById("chatClose").addEventListener("click", function(){ chatPanel.classList.remove("open"); });
+      document.getElementById("chatForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        var v = document.getElementById("chatText").value.trim();
+        if(!v) return;
+        document.getElementById("chatText").value = "";
+        addMsg(v, "me"); botReply(v);
+      });
+      document.getElementById("chatChips").addEventListener("click", function(e){
+        var b = e.target.closest("[data-q]"); if(!b) return;
+        var v = b.getAttribute("data-q");
+        addMsg(v, "me"); botReply(v);
+      });
+      document.addEventListener("keydown", function(e){
+        if(e.key === "Escape"){ closeSheet(); chatPanel.classList.remove("open"); }
+      });
+
+      /* ================= entrance gate + sound ================= */
+      function playEntranceSound(){
+        /* Warm opening chime + a soft grill sizzle, via the shared sound engine */
+        if(window.SFX) SFX.entrance();
+      }
+      document.getElementById("gateBtn").addEventListener("click", function(){
+        playEntranceSound();
+        document.getElementById("gate").classList.add("open");
+        setTimeout(function(){ document.getElementById("gate").remove(); }, 800);
+      });
+
+      /* ================= ambient embers ================= */
+      (function(){
+        var canvas = document.getElementById("embers");
+        var ctx = canvas.getContext("2d");
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var W = 0, H = 0, parts = [], running = true;
+        function count(){ return window.innerWidth < 640 ? 30 : 56; }
+        function make(init){
+          return {
+            x: Math.random()*W,
+            y: init ? Math.random()*H : H + 6,
+            r: 0.8 + Math.random()*2.1,
+            vy: 0.22 + Math.random()*0.55,
+            sway: Math.random()*Math.PI*2,
+            swaySpd: 0.004 + Math.random()*0.01,
+            drift: (Math.random()-0.5)*0.14,
+            hue: 18 + Math.random()*22,
+            a: 0.32 + Math.random()*0.5,
+            flick: Math.random()*Math.PI*2
+          };
+        }
+        function resize(){
+          var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          W = window.innerWidth; H = window.innerHeight;
+          canvas.width = W * dpr; canvas.height = H * dpr;
+          canvas.style.width = W + "px"; canvas.style.height = H + "px";
+          ctx.setTransform(dpr,0,0,dpr,0,0);
+          if(!parts.length){ for(var i=0;i<count();i++) parts.push(make(true)); }
+        }
+        function frame(){
+          if(running){
+            ctx.clearRect(0,0,W,H);
+            for(var i=0;i<parts.length;i++){
+              var p = parts[i];
+              p.y -= p.vy; p.sway += p.swaySpd; p.flick += 0.05;
+              p.x += Math.sin(p.sway)*0.35 + p.drift;
+              if(p.y < -8 || p.x < -8 || p.x > W+8) parts[i] = p = make(false);
+              var tw = 0.72 + Math.sin(p.flick)*0.28;
+              var alpha = p.a * tw * Math.min(1, (H - p.y) / (H*0.25) + 0.35);
+              ctx.beginPath();
+              ctx.shadowBlur = 7; ctx.shadowColor = "rgba(255,110,20,.85)";
+              ctx.fillStyle = "hsla(" + p.hue + ",100%,58%," + alpha.toFixed(3) + ")";
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+              ctx.fill();
+            }
+            ctx.shadowBlur = 0;
+          }
+          requestAnimationFrame(frame);
+        }
+        document.addEventListener("visibilitychange", function(){ running = !document.hidden; });
+        window.addEventListener("resize", resize);
+        resize();
+        if(reduced){
+          /* static sparse embers, no motion */
+          ctx.clearRect(0,0,W,H);
+          for(var j=0;j<parts.length;j++){
+            var q = parts[j];
+            ctx.beginPath();
+            ctx.fillStyle = "hsla(" + q.hue + ",100%,58%," + (q.a*0.7).toFixed(3) + ")";
+            ctx.arc(q.x, q.y, q.r, 0, Math.PI*2); ctx.fill();
+          }
+        } else {
+          requestAnimationFrame(frame);
+        }
+      })();
+
+      /* ================= sound engine (Web Audio, no files) ================= */
+      var SFX = {
+        enabled: true, ctx: null,
+        ensure: function(){
+          try{
+            if(!this.ctx){
+              var AC = window.AudioContext || window.webkitAudioContext;
+              if(!AC) return null;
+              this.ctx = new AC();
+            }
+            if(this.ctx.state === "suspended") this.ctx.resume();
+            return this.ctx;
+          }catch(err){ return null; }
+        },
+        tone: function(freq, dur, opts){
+          if(!this.enabled) return;
+          opts = opts || {};
+          var ctx = this.ensure(); if(!ctx) return;
+          try{
+            var t = ctx.currentTime + (opts.delay || 0);
+            var o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+            o.type = opts.type || "sine";
+            o.frequency.setValueAtTime(freq, t);
+            if(opts.slideTo) o.frequency.exponentialRampToValueAtTime(opts.slideTo, t + dur);
+            f.type = "lowpass"; f.frequency.value = opts.lp || 2400;
+            var v = opts.vol || 0.06;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(v, t + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            o.connect(f); f.connect(g); g.connect(ctx.destination);
+            o.start(t); o.stop(t + dur + 0.05);
+          }catch(err){ /* sound is a garnish, never a blocker */ }
+        },
+        noise: function(dur, opts){
+          if(!this.enabled) return;
+          opts = opts || {};
+          var ctx = this.ensure(); if(!ctx) return;
+          try{
+            var t = ctx.currentTime + (opts.delay || 0);
+            var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+            var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+            var d = buf.getChannelData(0);
+            for(var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+            var src = ctx.createBufferSource(); src.buffer = buf;
+            var f = ctx.createBiquadFilter();
+            f.type = opts.ftype || "bandpass"; f.Q.value = opts.q || 0.9;
+            f.frequency.setValueAtTime(opts.from || 500, t);
+            f.frequency.exponentialRampToValueAtTime(opts.to || 1800, t + dur);
+            var g = ctx.createGain(), v = opts.vol || 0.05;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(v, t + dur * 0.3);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            src.connect(f); f.connect(g); g.connect(ctx.destination);
+            src.start(t); src.stop(t + dur + 0.05);
+          }catch(err){ /* ignore */ }
+        },
+        click:   function(){ this.tone(680, 0.07, {type:"triangle", vol:0.045}); },
+        pop:     function(){ this.tone(430, 0.1, {slideTo:920, vol:0.06}); },
+        openSnd: function(){ this.tone(520, 0.13, {slideTo:990, vol:0.055}); this.noise(0.16, {from:700, to:2200, vol:0.025}); },
+        closeSnd:function(){ this.tone(720, 0.12, {slideTo:300, vol:0.05}); },
+        page:    function(){ this.noise(0.3, {from:380, to:1900, vol:0.055}); this.tone(340, 0.22, {slideTo:660, vol:0.022}); },
+        add:     function(){ this.noise(0.24, {from:600, to:2400, vol:0.045}); this.tone(880, 0.16, {delay:0.1, vol:0.06}); this.tone(1318, 0.24, {delay:0.19, vol:0.055}); },
+        step:    function(){ this.tone(560, 0.06, {type:"triangle", vol:0.05}); },
+        error:   function(){ this.tone(170, 0.16, {type:"sawtooth", vol:0.035, lp:700}); this.tone(150, 0.18, {type:"sawtooth", vol:0.03, lp:700, delay:0.05}); },
+        success: function(){
+          var self = this, notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach(function(n, i){ self.tone(n, 0.42, {delay:i*0.09, vol:0.065}); });
+          this.noise(0.5, {from:900, to:3200, vol:0.02, delay:0.1});
+        },
+        entrance: function(){
+          var self = this, notes = [392, 523.25, 659.25];
+          notes.forEach(function(n, i){ self.tone(n, 0.9, {delay:i*0.1, vol:0.07, lp:1600}); });
+          /* grill sizzle under the chime */
+          this.noise(1.15, {ftype:"highpass", from:3200, to:4200, vol:0.016});
+          this.noise(0.7, {from:500, to:1500, vol:0.03, delay:0.05});
+        }
+      };
+      window.SFX = SFX;
+
+      /* sound toggle in the top bar */
+      var soundBtn = document.getElementById("soundToggle");
+      var soundUse = document.getElementById("soundUse");
+      soundBtn.addEventListener("click", function(){
+        SFX.enabled = !SFX.enabled;
+        soundUse.setAttribute("href", SFX.enabled ? "#i-vol" : "#i-mute");
+        soundBtn.setAttribute("aria-pressed", SFX.enabled ? "true" : "false");
+        soundBtn.setAttribute("aria-label", SFX.enabled ? "Turn sound off" : "Turn sound on");
+        if(SFX.enabled) SFX.pop();
+      });
+
+      /* one delegated ear: the right sound for whatever was tapped */
+      document.addEventListener("click", function(e){
+        var t = e.target;
+        if(t.closest("#soundToggle") || t.closest("#gateBtn")) return; /* they play their own sounds */
+        if(t.closest("[data-add]") || t.closest("#shAdd")){ SFX.add(); return; }
+        if(t.closest("[data-inc]") || t.closest("[data-dec]") || t.closest("[data-rm]") ||
+           t.closest("#shPlus") || t.closest("#shMinus")){ SFX.step(); return; }
+        if(t.closest("[data-detail]")){ SFX.openSnd(); return; }
+        if(t.closest("#sheetClose") || t.closest("#sheetBack") || t.closest("#chatClose")){ SFX.closeSnd(); return; }
+        if(t.closest("#chatFab")){ SFX.openSnd(); return; }
+        if(t.closest("[data-go]") || t.closest("[data-menu-cat]")){ SFX.page(); return; }
+        if(t.closest("[data-cat]") || t.closest("[data-size]") || t.closest("[data-shsize]") ||
+           t.closest(".chip") || t.closest(".pay-opt")){ SFX.pop(); return; }
+        if(t.closest("button") || t.closest("a") || t.closest("summary") || t.closest("select")){ SFX.click(); }
+      });
+
+      /* flame ripple where a finger / cursor lands */
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.addEventListener("pointerdown", function(e){
+        if(reduceMotion) return;
+        var host = e.target.closest(".btn, .add-btn, .chip, .tile");
+        if(!host) return;
+        var r = host.getBoundingClientRect();
+        var s = document.createElement("span");
+        s.className = "ripple";
+        var size = Math.max(r.width, r.height) * 1.1;
+        s.style.width = size + "px"; s.style.height = size + "px";
+        s.style.left = (e.clientX - r.left) + "px";
+        s.style.top = (e.clientY - r.top) + "px";
+        host.appendChild(s);
+        setTimeout(function(){ s.remove(); }, 600);
+      });
+
+      /* ================= scroll-reveal animations ================= */
+      var revealIO = null;
+      function revealEl(el){
+        el.classList.add("in");
+        if(el._rvTimer){ clearTimeout(el._rvTimer); el._rvTimer = null; }
+        if(revealIO) revealIO.unobserve(el);
+      }
+      if("IntersectionObserver" in window && !reduceMotion){
+        revealIO = new IntersectionObserver(function(entries){
+          entries.forEach(function(en){
+            if(en.isIntersecting) revealEl(en.target);
+          });
+        }, {threshold: 0.06, rootMargin: "0px 0px 45% 0px"});
+      }
+      function tagReveals(scope){
+        if(!scope) return;
+        var els = scope.querySelectorAll(".tile, .card, .band, .value, .warm-card, .stat, .info-row, .loc-card, .cart-line, .quote, .round-photo, .summary-card, .done-ring, .hero-stats");
+        els.forEach(function(el, i){
+          if(el.classList.contains("reveal")) { if(revealIO && !el.classList.contains("in")) revealIO.observe(el); return; }
+          el.classList.add("reveal");
+          if(el.classList.contains("tile") || el.classList.contains("card")) el.classList.add("rv-zoom");
+          el.style.transitionDelay = ((i % 4) * 65) + "ms";
+          if(revealIO){
+            revealIO.observe(el);
+            /* safety net: content must never stay hidden if the observer never fires */
+            el._rvTimer = setTimeout(function(){ revealEl(el); }, 1800);
+          } else {
+            el.classList.add("in");
+          }
+        });
+      }
+      function sweepReveals(){
+        var limit = window.innerHeight * 1.45;
+        document.querySelectorAll(".reveal:not(.in)").forEach(function(el){
+          var r = el.getBoundingClientRect();
+          if(r.top < limit && r.bottom > -80) revealEl(el);
+        });
+      }
+
+      /* ================= scroll motion: progress, header, hero parallax ================= */
+      var progBar = document.getElementById("scrollProgress");
+      var topwrap = document.querySelector(".topwrap");
+      var heroMedal = document.querySelector(".hero-medal");
+      var ticking = false;
+      function onScroll(){
+        var y = window.scrollY || 0;
+        var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        progBar.style.width = Math.min(100, (y / max) * 100) + "%";
+        topwrap.classList.toggle("scrolled", y > 12);
+        if(heroMedal && !reduceMotion && curPage === "home" && y < 640){
+          heroMedal.style.transform = "translateY(" + (y * 0.13) + "px)";
+        }
+        sweepReveals();
+        ticking = false;
+      }
+      window.addEventListener("scroll", function(){
+        if(!ticking){ ticking = true; requestAnimationFrame(onScroll); }
+      }, {passive: true});
+
+      /* ================= swipe left / right to move between pages ================= */
+      var SWIPE_PAGES = ["home", "menu", "story", "visit", "cart"];
+      var swX = 0, swY = 0, swT = 0, swActive = false, suppressClickUntil = 0;
+      document.addEventListener("click", function(e){
+        if(Date.now() < suppressClickUntil){ e.preventDefault(); e.stopPropagation(); }
+      }, true);
+      document.addEventListener("touchstart", function(e){
+        if(e.touches.length !== 1){ swActive = false; return; }
+        var t = e.target;
+        if(t.closest(".chat-panel, .sheet, .strip, input, textarea, select") ||
+           document.getElementById("sheet").classList.contains("open") ||
+           document.getElementById("gate")){ swActive = false; return; }
+        swX = e.touches[0].clientX; swY = e.touches[0].clientY;
+        swT = Date.now(); swActive = true;
+      }, {passive: true});
+      document.addEventListener("touchend", function(e){
+        if(!swActive) return;
+        swActive = false;
+        if(Date.now() - swT > 600) return;
+        var dx = e.changedTouches[0].clientX - swX;
+        var dy = e.changedTouches[0].clientY - swY;
+        if(Math.abs(dx) < 72 || Math.abs(dx) < Math.abs(dy) * 1.7) return;
+        var idx = SWIPE_PAGES.indexOf(curPage);
+        if(idx === -1) return;
+        if(dx < 0 && idx < SWIPE_PAGES.length - 1){ suppressClickUntil = Date.now() + 400; SFX.page(); go(SWIPE_PAGES[idx + 1], "l"); }
+        else if(dx > 0 && idx > 0){ suppressClickUntil = Date.now() + 400; SFX.page(); go(SWIPE_PAGES[idx - 1], "r"); }
+      }, {passive: true});
+
+      /* ================= init ================= */
+      renderChips(); renderMenu(); renderHome(); updateBadge(false);
+      tagReveals(document);
+      onScroll();
+      setTimeout(sweepReveals, 350);
+      document.getElementById("page-home").classList.add("active");
+      document.querySelectorAll('[data-nav="home"]').forEach(function(a){ a.classList.add("on"); });
+    </script>
+  </body>
+</html>
