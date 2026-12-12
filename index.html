@@ -473,7 +473,13 @@
         #scrollProgress{display:none}
       }
     </style>
-  </head>
+  <style>/*resp-fix-2026-12-12*/
+
+html,body{overflow-x:clip!important}
+@media(max-width:400px){header.top{padding:0 10px;gap:8px}.brand{gap:7px}.top-actions{gap:6px}.cart-btn{width:40px;height:40px}.cart-count{right:-2px}}
+
+</style>
+</head>
   <body>
     <!-- SVG icon sprite: thin-line premium icons, no emojis -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
